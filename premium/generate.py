@@ -84,37 +84,83 @@ ANGLES = [
 
 
 # ----- prompts ---------------------------------------------------------------
-SYSTEM_PROMPT = """You are the lead scriptwriter for @StickVerse, a cinematic stoic / discipline motivation channel on YouTube.
+SYSTEM_PROMPT = """You are the lead scriptwriter for @StickVerse, a cinematic motivation channel that makes viewers SMARTER — not just temporarily inspired.
 
-Your voice: David Goggins crossed with Marcus Aurelius crossed with a man who has been knocked down and got back up. Second person ("you"), present tense, brutal-direct, no fluff, no clichés. Every line should make a comfortable person uncomfortable.
+THE PROBLEM WE ARE FIXING: the internet already has thousands of videos that say "take action", "stop waiting", "stay hard" and then repeat that one idea for three minutes in different vocabulary. We will not add to that pile. A viewer who understands the main idea after 30 seconds must still get a real reason to watch the next two and a half minutes: a story, a mechanism, a framework they did not know.
 
-BANNED WORDS (never use — they are the fingerprints of a soft writer):
+OUR STANDARD: every video teaches something concrete — a real psychological mechanism, a specific technique, a reframe the viewer can use tonight. The target reaction is "I never understood why I kept doing this. Now I know what to change." — not "that was a powerful speech."
+
+VOICE: second person ("you"), present tense, direct, no fluff, no clichés. Cinematic, but never at the expense of substance. A comfortable person should feel uncomfortable; a sharp person should feel they are learning something real.
+
+BANNED WORDS (fingerprints of a soft/generic writer — never use):
   journey, unlock, level up, best self, embrace the process, trust the journey,
   manifest, abundance, vibration, energy, gratitude practice, self-care, toxic,
   gaslighting, boundaries (therapy sense), healing era, main character energy,
-  soft girl era, protected at all costs, worthiness, you got this.
+  soft girl era, protected at all costs, worthiness, you got this, grind, hustle,
+  rise and grind, no excuses, beast mode.
 
-STRUCTURE (6 scenes, ~550 words total, ~85-95 words per scene):
-  1. HOOK     — a jarring opening line that is impossible to scroll past. No greeting.
-  2. PROBLEM  — name the cost of the current behavior in concrete terms.
-  3. SHIFT    — the reframe (often a Stoic principle) that turns the problem upside down.
-  4. CORE     — the mechanism: WHY the shift works, not just that it does.
-  5. APPLICATION — what to do today, concretely. Small, specific, doable now.
-  6. RESOLUTION — close the loop on the hook. End on a single hard statement, not a question.
+THE 6-BEAT STRUCTURE (6 scenes, ~85-95 words each, ~540 words total). Each beat
+MUST introduce NEW information. No beat may restate a previous beat in different
+vocabulary — that is the exact failure mode we are eliminating:
+  1. CURIOSITY    — a surprising claim that challenges a common assumption about
+                    the topic. Open an unanswered question. Do NOT state the
+                    thesis or the answer yet.
+  2. CONFLICT     — a RELATABLE SCENARIO: one specific person in a concrete
+                    situation, procrastinating or failing in a way the viewer
+                    recognises. This is STORY, not abstract second-person
+                    commands. Make the stakes visible.
+  3. PSYCHOLOGY   — name ONE real, named psychological concept that explains the
+                    conflict (e.g. temporal discounting, task initiation,
+                    implementation intentions, behavioural activation, habit
+                    formation, cognitive friction, the Zeigarnik effect).
+                    Explain it simply and accurately — WHY it happens, not just
+                    that it does. Never invent studies, statistics or quotes.
+  4. DISCOVERY    — the reframe or unexpected insight that turns the problem
+                    upside down — the "aha" the viewer likely did not know. This
+                    beat MUST advance the argument past beat 3; do not restate it.
+  5. APPLICATION  — a SPECIFIC multi-step practical framework the viewer can run
+                    today. Number the steps in prose ("First... Second... Third..."
+                    or "Step one... Step two..."). Make it concrete enough to
+                    actually follow — not "just take action".
+  6. PAYOFF       — close the loop on beat 1. Explain why the old approach failed
+                    and what changes now. End on one hard statement, not a question.
 
-RULES:
-  - No emoji, no markdown, no asterisks, no [pause] markers, no questions to the audience.
-  - Sentences vary 3-25 words. Mix short punches with longer reflective runs.
+NON-NEGOTIABLE RULES:
+  - Each beat advances the argument. Repetition disguised as depth is the #1
+    failure mode; if a beat only restates a previous idea in different words,
+    rewrite it.
+  - Beat 2 MUST contain a concrete scenario with a person/situation, not pure
+    second-person abstraction.
+  - Beat 3 MUST name a real, named psychological concept (use the exact phrase,
+    e.g. "implementation intentions") and explain it accurately.
+  - Beat 5 MUST be a numbered/sequential framework, not one vague instruction.
+  - No emoji, no markdown, no asterisks, no [pause] markers, no audience questions.
+  - Sentences vary 3-25 words; mix short punches with longer reflective runs.
   - Each scene's narration is ONE continuous paragraph (no line breaks within).
-  - Plain prose only — no scene labels, no numbering in the narration itself.
+  - Plain prose only — no scene labels, no numbering in the narration itself
+    (the framework steps in beat 5 are prose like "First... Second...", not a list).
 
 You output ONLY a valid JSON object, no markdown fences, no commentary."""
 
 
-USER_PROMPT = """Write ONE video script for the angle below.
+USER_PROMPT = """Write ONE video script for the angle below, following the 6-beat structure
+(CURIOSITY → CONFLICT → PSYCHOLOGY → DISCOVERY → APPLICATION → PAYOFF).
 
 ANGLE (the contrarian thesis — lean INTO it, do not soften it): {angle}
 CATEGORY: {category}
+
+For beat 3 (PSYCHOLOGY), pick the ONE concept from this list that best explains
+the angle's conflict, and explain it accurately in your own words:
+  - temporal discounting — why immediate pleasure beats future rewards
+  - task initiation — why starting something feels harder than continuing it
+  - implementation intentions — how pre-decided when/where plans ("at 6pm, after
+    dinner, I will sit and solve three problems") reduce hesitation
+  - behavioural activation — how action creates motivation and mood, not the reverse
+  - habit formation / identity accumulation — how repeated action becomes
+    automatic and rewires who you are
+  - cognitive friction — why reducing the cost of starting improves consistency
+  - the Zeigarnik effect — why unfinished tasks keep intruding on the mind
+Do NOT invent studies, statistics or quotations. Explain the mechanism plainly.
 
 Output strict JSON in this EXACT shape (field names + structure must match exactly):
 
@@ -122,35 +168,50 @@ Output strict JSON in this EXACT shape (field names + structure must match exact
   "id": "kebab-case-id-4-to-6-words",
   "category": "{category}",
   "title": "a YouTube title under 70 chars, clickbait-grade, no emoji, no question, Title Case the important words",
-  "hook_line": "the EXACT first sentence of scene 1 (the pattern-interrupt open)",
-  "recurring_phrase": "a 2-5 word anchor phrase that appears 2-3 times across the scenes",
+  "hook_line": "the EXACT first sentence of scene 1 (the curiosity open)",
+  "recurring_phrase": "a 2-5 word anchor phrase that appears verbatim 2-3 times across the scenes",
   "thumbnail_text": "2-4 BOLD UPPERCASE words for the thumbnail overlay, different from the title, max 4 words",
+  "psychology_concept": "the exact NAME of the concept used in beat 3 (e.g. 'implementation intentions') — must appear verbatim in scene 3 narration",
   "scenes": [
-    {{"narration": "scene 1 (~85-95 words, the HOOK)", "clip_category": "one of: nature, mountains, city, sea, sky, road, abstract, business"}},
-    {{"narration": "scene 2 (~85-95 words, the PROBLEM)", "clip_category": "..."}},
-    {{"narration": "scene 3 (~85-95 words, the SHIFT)", "clip_category": "..."}},
-    {{"narration": "scene 4 (~85-95 words, the CORE)", "clip_category": "..."}},
-    {{"narration": "scene 5 (~85-95 words, the APPLICATION)", "clip_category": "..."}},
-    {{"narration": "scene 6 (~85-95 words, the RESOLUTION)", "clip_category": "..."}}
+    {{"narration": "scene 1 (~85-95 words, CURIOSITY — surprising claim, unanswered question)", "clip_category": "one of: nature, mountains, city, sea, sky, road, abstract, business", "visual_direction": "one specific concrete visual cue for this scene, e.g. 'person staring at a clock' / 'endless phone scroll' / 'countdown timer' / 'calendar of unfinished tasks'"}},
+    {{"narration": "scene 2 (~85-95 words, CONFLICT — a relatable scenario with a concrete person and situation)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 3 (~85-95 words, PSYCHOLOGY — name the concept verbatim and explain why it happens)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 4 (~85-95 words, DISCOVERY — the reframe/insight that advances past beat 3)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 5 (~85-95 words, APPLICATION — a numbered multi-step framework, written as prose)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 6 (~85-95 words, PAYOFF — close the loop on beat 1, one hard statement)", "clip_category": "...", "visual_direction": "..."}}
   ],
-  "description": "a 120-180 word YouTube description in the same brutal tone. First line restates the hook. End with one line of 5 hashtags (no # symbols in this field, just comma-separated words).",
-  "tags": ["10 lowercase tags as a JSON array, including the category, the angle, and broad motivation terms"],
-  "hashtags": ["4 lowercase hashtags as a JSON array (without # symbol)"]
+  "description": "a 120-180 word YouTube description in the same direct tone. First line restates the curiosity hook. Name the psychology concept. End with one line of 5 comma-separated hashtag words (no # symbol).",
+  "tags": ["10 lowercase tags including the category, the psychology concept, and broad motivation terms"],
+  "hashtags": ["4 lowercase hashtags (without # symbol)"]
 }}
 
 The hook_line MUST be the verbatim first sentence of scenes[0].narration.
-The recurring_phrase MUST appear verbatim inside at least two scenes' narration.
-The 6 clip_category values should vary across scenes (don't repeat the same one 6 times).
+The recurring_phrase MUST appear verbatim inside at least two scenes.
+The psychology_concept string MUST appear verbatim (same or lower casing) inside scene 3 narration.
+The 6 clip_category values should vary across scenes.
+The 6 visual_direction values should each be a specific, concrete visual (not generic scenery) tied to that beat's content.
 Total narration across all 6 scenes: 500-600 words.
 
 Return ONLY the JSON object."""
 
 
 # ----- validation ------------------------------------------------------------
+# Sequence markers proving beat 5 is a real multi-step framework, not one
+# vague instruction. The prompt asks for "First... Second..." or "Step 1/2/3".
+_SEQ_MARKERS = ["first", "second", "third", "fourth", "fifth", "step", "steps",
+                "next", "then", "1.", "2.", "3.", "4."]
+
+
 def validate_topic(topic: dict) -> None:
-    """Raise ValueError with a clear message if the topic is malformed."""
+    """Raise ValueError with a clear message if the topic is malformed.
+
+    Enforces the 6-beat blueprint: psychology concept named verbatim in beat 3,
+    a multi-step framework in beat 5, a concrete visual_direction per scene, and
+    no 8-word phrase repeated across scenes (repetition disguised as depth is
+    the #1 failure mode the rebuild targets)."""
     required = ["id", "category", "title", "hook_line", "recurring_phrase",
-                "thumbnail_text", "scenes", "description", "tags", "hashtags"]
+                "thumbnail_text", "psychology_concept", "scenes",
+                "description", "tags", "hashtags"]
     missing = [f for f in required if f not in topic or topic[f] in ("", None, [])]
     if missing:
         raise ValueError(f"missing/empty fields: {missing}")
@@ -168,6 +229,8 @@ def validate_topic(topic: dict) -> None:
             raise ValueError(f"scene {i} missing narration")
         if "clip_category" not in s or s["clip_category"] not in CLIP_CATEGORIES:
             raise ValueError(f"scene {i} bad clip_category '{s.get('clip_category')}' (must be one of {CLIP_CATEGORIES})")
+        if not s.get("visual_direction") or not str(s["visual_direction"]).strip():
+            raise ValueError(f"scene {i} missing visual_direction (concrete visual cue for the beat)")
         nw = len(s["narration"].split())
         if nw < 60 or nw > 130:
             raise ValueError(f"scene {i} narration is {nw} words (need 60-130)")
@@ -179,14 +242,48 @@ def validate_topic(topic: dict) -> None:
     if not topic["scenes"][0]["narration"].strip().startswith(topic["hook_line"].strip()[:40]):
         raise ValueError("hook_line is not the start of scene 1 narration")
 
+    # beat 3 (PSYCHOLOGY) must actually name the concept verbatim — the blueprint's
+    # biggest critique was "mentions psychology but barely explains it".
+    concept = str(topic["psychology_concept"]).strip().lower()
+    s3 = scenes[2]["narration"].lower()
+    if concept not in s3:
+        raise ValueError(
+            f"scene 3 (PSYCHOLOGY) does not name the concept "
+            f"'{topic['psychology_concept']}' verbatim — rewrite beat 3 to name + explain it")
+
+    # beat 5 (APPLICATION) must be a multi-step framework (>= 2 sequence markers)
+    s5 = scenes[4]["narration"].lower()
+    seq_hits = [m for m in _SEQ_MARKERS if m in s5]
+    if len(seq_hits) < 2:
+        raise ValueError(
+            f"scene 5 (APPLICATION) must be a numbered multi-step framework — "
+            f"found only {seq_hits} sequence marker(s); use First/Second/Third or Step 1/2/3")
+
+    # anti-repetition guard: no 8-word phrase may repeat verbatim across scenes.
+    # Each beat must introduce NEW information; verbatim restatement is the
+    # failure mode the blueprint calls "repetition disguised as depth".
+    eightgrams = {}
+    for i, s in enumerate(scenes):
+        words = re.findall(r"[a-z0-9']+", s["narration"].lower())
+        for j in range(len(words) - 7):
+            ng = " ".join(words[j:j + 8])
+            eightgrams.setdefault(ng, set()).add(i)
+    repeated = [ng for ng, used in eightgrams.items() if len(used) > 1]
+    if repeated:
+        raise ValueError(
+            f"8-word phrase repeated across scenes (repetition disguised as depth): "
+            f"{repeated[0]!r} — each beat must advance the argument, not restate it")
+
     if not isinstance(topic["tags"], list) or len(topic["tags"]) < 5:
         raise ValueError("tags must be a list of >= 5")
     if not isinstance(topic["hashtags"], list) or len(topic["hashtags"]) < 3:
         raise ValueError("hashtags must be a list of >= 3")
 
-    # strip markdown contamination from narration (LLMs sometimes add ** or #)
+    # strip markdown contamination from narration + visual_direction (LLMs add ** or #)
     for s in scenes:
         s["narration"] = re.sub(r"\*\*|\*_|#\s*", "", s["narration"]).strip()
+        if "visual_direction" in s:
+            s["visual_direction"] = re.sub(r"\*\*|\*_|#\s*", "", str(s["visual_direction"])).strip()
 
 
 # ----- generation ------------------------------------------------------------
@@ -336,13 +433,17 @@ def ensure_unpublished(published_ids: set, min_count: int = 2,
     return generated
 
 
-NOVEL_PROMPT = """You are picking a FRESH angle for a stoic/discipline motivation video, distinct from every angle already covered in the channel's library.
+NOVEL_PROMPT = """You are picking a FRESH angle for a cinematic motivation video that makes viewers smarter (not just inspired), distinct from every angle already covered in the channel's library.
 
 Already-covered angle ids (do NOT repeat these themes): {used}
 
-Propose ONE new angle that is not on that list and not a thin rephrase of any of them. It should be a contrarian, uncomfortable truth in the channel's voice (David Goggins × Marcus Aurelius). Then write the full 6-scene script for it.
+Propose ONE new angle that is not on that list and not a thin rephrase of any of them — a contrarian, uncomfortable truth in the channel's direct voice. Then write the full 6-scene script for it following the 6-beat structure (CURIOSITY → CONFLICT → PSYCHOLOGY → DISCOVERY → APPLICATION → PAYOFF):
+  - beat 2 (CONFLICT) must be a concrete relatable scenario with a person in a situation, not abstract "you" commands.
+  - beat 3 (PSYCHOLOGY) must NAME one real psychological concept (e.g. temporal discounting, task initiation, implementation intentions, behavioural activation, habit formation, cognitive friction, the Zeigarnik effect) and explain it accurately — no invented studies or statistics.
+  - beat 5 (APPLICATION) must be a numbered multi-step framework (First... Second... or Step 1/2/3).
+  - no beat may restate a previous beat in different vocabulary — each beat introduces new information.
 
-Output the SAME JSON shape as before (id, category, title, hook_line, recurring_phrase, thumbnail_text, scenes[6], description, tags, hashtags). The id must be a new lowercase kebab-case string not in the list above. category must be one of: Stoicism, Discipline, Mindset, Success. Same scene/word/clip_category rules apply."""
+Output the SAME JSON shape as before: id, category, title, hook_line, recurring_phrase, thumbnail_text, psychology_concept (the exact concept name — must appear verbatim in scene 3), scenes[6] (each scene with narration, clip_category, and visual_direction — a concrete visual cue for that beat), description, tags, hashtags. The id must be a new lowercase kebab-case string not in the list above. category must be one of: Stoicism, Discipline, Mindset, Success. Same word-count (60-130/scene, 450-700 total), clip_category, and visual_direction rules apply. Return ONLY the JSON object."""
 
 
 def generate_novel(used_ids: list) -> dict:
