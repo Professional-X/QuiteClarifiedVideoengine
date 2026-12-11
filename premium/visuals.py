@@ -103,8 +103,15 @@ You output ONLY a JSON object: {"prompts": [{"seg": <1-based cut number>, "promp
 
 def _scene_llm_prompt(topic: dict, scene: dict, cut_texts: list[str]) -> str:
     lines = [f"CUT {j+1}: {t}" for j, t in enumerate(cut_texts)]
+    # If the script generator provided a per-scene visual_direction (the argument
+    # this scene must SHOW, per the script-autopsy blueprint), surface it to the
+    # art director so the visuals communicate the idea instead of decorating it.
+    vd = scene.get("visual_direction")
+    vd_line = (f"\nSCENE VISUAL DIRECTION (the idea this scene's cuts should lean "
+               f"toward — vary the shot, but keep returning to this cue): {vd}"
+               if vd else "")
     return f"""VIDEO: {topic.get('title','')} ({topic.get('category','')})
-SCENE CATEGORY: {scene.get('clip_category','')}
+SCENE CATEGORY: {scene.get('clip_category','')}{vd_line}
 
 Write ONE image prompt for EACH of the {len(cut_texts)} cuts below — {len(cut_texts)} prompts total, ALL in this single response:
 
