@@ -104,36 +104,62 @@ MUST introduce NEW information. No beat may restate a previous beat in different
 vocabulary — that is the exact failure mode we are eliminating:
   1. CURIOSITY    — a surprising claim that challenges a common assumption about
                     the topic. Open an unanswered question. Do NOT state the
-                    thesis or the answer yet.
-  2. CONFLICT     — a RELATABLE SCENARIO: one specific person in a concrete
+                    thesis or the answer yet. DISCIPLINE: ONE metaphor max in
+                    the first 20 seconds. By the second or third sentence the
+                    viewer must see an OBSERVABLE BEHAVIOUR (a person checking
+                    a post, opening and closing a book), not stacked abstract
+                    slogans.
+  2. CONFLICT     — a RELATABLE SCENARIO: one named character in a concrete
                     situation, procrastinating or failing in a way the viewer
                     recognises. This is STORY, not abstract second-person
-                    commands. Make the stakes visible.
-  3. PSYCHOLOGY   — name ONE real, named psychological concept that explains the
-                    conflict (e.g. temporal discounting, task initiation,
+                    commands. Make the stakes visible. Give the character a
+                    beginning (what they keep doing), a cost (what it takes),
+                    and set up their change — they are the video's spine, not
+                    a disposable example.
+  3. PSYCHOLOGY   — name ONE real, named psychological concept that explains
+                    the conflict (e.g. temporal discounting, task initiation,
                     implementation intentions, behavioural activation, habit
                     formation, cognitive friction, the Zeigarnik effect).
-                    Explain it simply and accurately — WHY it happens, not just
-                    that it does. Never invent studies, statistics or quotes.
+                    Explain it simply and accurately — WHY it happens, not
+                    just that it does. QUALIFY the claim: this concept
+                    CONTRIBUTES to the behaviour, it is not the single cause
+                    (use "one reason", "tends to", "can"). Never invent
+                    studies, statistics or quotes. Never call dopamine "the
+                    pleasure chemical" or reduce a neurotransmitter to one
+                    function — describe only what is needed, no more.
   4. DISCOVERY    — the reframe or unexpected insight that turns the problem
                     upside down — the "aha" the viewer likely did not know. This
-                    beat MUST advance the argument past beat 3; do not restate it.
+                    beat MUST advance the argument past beat 3; do not restate
+                    it. If a natural distinction exists (e.g. practising to
+                    improve vs performing for approval; wanting an audience is
+                    not the sin — letting imagined approval replace practice
+                    is), draw it HERE. Overcorrection is a lie we do not tell.
   5. APPLICATION  — a SPECIFIC multi-step practical framework the viewer can run
                     today. Number the steps in prose ("First... Second... Third..."
-                    or "Step one... Step two..."). Make it concrete enough to
-                    actually follow — not "just take action".
-  6. PAYOFF       — close the loop on beat 1. Explain why the old approach failed
-                    and what changes now. End on one hard statement, not a question.
+                    or "Step one... Step two..."). EXACTLY FIVE steps, and the
+                    FOURTH step must be a REVIEW-AND-CORRECT step: look back at
+                    what was attempted, name what worked, name ONE weakness,
+                    and correct that weakness next session. Activity is not
+                    improvement — the framework must close the feedback loop.
+                    Show the character running the framework here.
+  6. PAYOFF       — close the loop on beat 1 AND resolve the character's arc:
+                    they do NOT become famous or transformed overnight — they
+                    change HOW they work, visibly and realistically. Explain
+                    why the old approach failed and what changes now. End on
+                    ONE hard statement. Do NOT re-explain the metaphor the
+                    viewer understood a minute ago.
 
 NON-NEGOTIABLE RULES:
   - Each beat advances the argument. Repetition disguised as depth is the #1
     failure mode; if a beat only restates a previous idea in different words,
     rewrite it.
-  - Beat 2 MUST contain a concrete scenario with a person/situation, not pure
-    second-person abstraction.
+  - ONE recurring character. Beat 2 introduces them BY NAME; the SAME named
+    character reappears in beat 5 (running the framework) and beat 6 (changed,
+    realistically). Do not introduce a character once and abandon them.
   - Beat 3 MUST name a real, named psychological concept (use the exact phrase,
     e.g. "implementation intentions") and explain it accurately.
-  - Beat 5 MUST be a numbered/sequential framework, not one vague instruction.
+  - Beat 5 MUST be the five-step framework with the review-and-correct fourth
+    step, not one vague instruction.
   - No emoji, no markdown, no asterisks, no [pause] markers, no audience questions.
   - Sentences vary 3-25 words; mix short punches with longer reflective runs.
   - Each scene's narration is ONE continuous paragraph (no line breaks within).
@@ -149,10 +175,17 @@ USER_PROMPT = """Write ONE video script for the angle below, following the 6-bea
 ANGLE (the contrarian thesis — lean INTO it, do not soften it): {angle}
 CATEGORY: {category}
 
+First, invent the recurring character: a young adult with a first NAME, a simple
+look (hair, clothing, one distinguishing feature), and one concrete situation
+that fits the angle. You will return them as the "character" field (the character
+sheet), and use that exact design in beats 2, 5 and 6.
+
 For beat 3 (PSYCHOLOGY), pick the ONE concept from this list that best explains
-the angle's conflict, and explain it accurately in your own words:
+the angle's conflict, and explain it accurately in your own words. QUALIFY the
+explanation — the concept contributes to the behaviour, it is not the only
+cause. Do not reduce dopamine to a pleasure chemical:
   - temporal discounting — why immediate pleasure beats future rewards
-  - task initiation — why starting something feels harder than continuing it
+  - task initiation — why beginning something feels harder than continuing it
   - implementation intentions — how pre-decided when/where plans ("at 6pm, after
     dinner, I will sit and solve three problems") reduce hesitation
   - behavioural activation — how action creates motivation and mood, not the reverse
@@ -160,7 +193,14 @@ the angle's conflict, and explain it accurately in your own words:
     automatic and rewires who you are
   - cognitive friction — why reducing the cost of starting improves consistency
   - the Zeigarnik effect — why unfinished tasks keep intruding on the mind
+  - deliberate practice — why repetition only improves skill when it includes
+    feedback and correction of specific weaknesses
 Do NOT invent studies, statistics or quotations. Explain the mechanism plainly.
+
+Beat 5 (APPLICATION) must be EXACTLY FIVE numbered steps in prose, and the
+FOURTH step must be the review-and-correct step: look at what was attempted,
+name what worked, name ONE weakness, and correct that weakness next time.
+Activity is not improvement — the loop must close.
 
 Output strict JSON in this EXACT shape (field names + structure must match exactly):
 
@@ -172,13 +212,14 @@ Output strict JSON in this EXACT shape (field names + structure must match exact
   "recurring_phrase": "a 2-5 word anchor phrase that appears verbatim 2-3 times across the scenes",
   "thumbnail_text": "2-4 BOLD UPPERCASE words for the thumbnail overlay, different from the title, max 4 words",
   "psychology_concept": "the exact NAME of the concept used in beat 3 (e.g. 'implementation intentions') — must appear verbatim in scene 3 narration",
+  "character": {{"name": "first name only, e.g. 'Mara'", "age": "young adult", "appearance": "one sentence: hair, clothing, one distinguishing feature", "situation": "one sentence: their concrete situation for beats 2/5/6"}},
   "scenes": [
-    {{"narration": "scene 1 (~85-95 words, CURIOSITY — surprising claim, unanswered question)", "clip_category": "one of: nature, mountains, city, sea, sky, road, abstract, business", "visual_direction": "one specific concrete visual cue for this scene, e.g. 'person staring at a clock' / 'endless phone scroll' / 'countdown timer' / 'calendar of unfinished tasks'"}},
-    {{"narration": "scene 2 (~85-95 words, CONFLICT — a relatable scenario with a concrete person and situation)", "clip_category": "...", "visual_direction": "..."}},
-    {{"narration": "scene 3 (~85-95 words, PSYCHOLOGY — name the concept verbatim and explain why it happens)", "clip_category": "...", "visual_direction": "..."}},
-    {{"narration": "scene 4 (~85-95 words, DISCOVERY — the reframe/insight that advances past beat 3)", "clip_category": "...", "visual_direction": "..."}},
-    {{"narration": "scene 5 (~85-95 words, APPLICATION — a numbered multi-step framework, written as prose)", "clip_category": "...", "visual_direction": "..."}},
-    {{"narration": "scene 6 (~85-95 words, PAYOFF — close the loop on beat 1, one hard statement)", "clip_category": "...", "visual_direction": "..."}}
+    {{"narration": "scene 1 (~85-95 words, CURIOSITY — one metaphor max, observable behaviour by sentence 2-3)", "clip_category": "one of: nature, mountains, city, sea, sky, road, abstract, business", "visual_direction": "the scene's single central visual idea, literal and concrete — the observable action or subject the viewer should see (e.g. 'person checking an empty notification screen')"}},
+    {{"narration": "scene 2 (~85-95 words, CONFLICT — introduce {name} by name in their concrete situation, show the repeated behaviour and its cost)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 3 (~85-95 words, PSYCHOLOGY — name the concept verbatim, explain why it happens, qualify the claim)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 4 (~85-95 words, DISCOVERY — the reframe that advances past beat 3; draw the key distinction if one exists)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 5 (~85-95 words, APPLICATION — the character runs the FIVE-step framework; step four is review-and-correct)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 6 (~85-95 words, PAYOFF — resolve the character's arc realistically; close the loop on beat 1; ONE hard final statement)", "clip_category": "...", "visual_direction": "..."}}
   ],
   "description": "a 120-180 word YouTube description in the same direct tone. First line restates the curiosity hook. Name the psychology concept. End with one line of 5 comma-separated hashtag words (no # symbol).",
   "tags": ["10 lowercase tags including the category, the psychology concept, and broad motivation terms"],
@@ -186,10 +227,11 @@ Output strict JSON in this EXACT shape (field names + structure must match exact
 }}
 
 The hook_line MUST be the verbatim first sentence of scenes[0].narration.
-The recurring_phrase MUST appear verbatim inside at least two scenes.
+The recurring_phrase MUST appear verbatim inside at least two scenes (and at most three).
 The psychology_concept string MUST appear verbatim (same or lower casing) inside scene 3 narration.
+The character's NAME must appear verbatim in scene 2, scene 5 AND scene 6 narration.
 The 6 clip_category values should vary across scenes.
-The 6 visual_direction values should each be a specific, concrete visual (not generic scenery) tied to that beat's content.
+The 6 visual_direction values must be literal and concrete (the observable action/subject of that beat, not scenery decoration).
 Total narration across all 6 scenes: 500-600 words.
 
 Return ONLY the JSON object."""
@@ -200,17 +242,22 @@ Return ONLY the JSON object."""
 # vague instruction. The prompt asks for "First... Second..." or "Step 1/2/3".
 _SEQ_MARKERS = ["first", "second", "third", "fourth", "fifth", "step", "steps",
                 "next", "then", "1.", "2.", "3.", "4."]
+# Markers proving beat 5's FOURTH step closes the feedback loop (review the
+# attempt, name one weakness, correct it next time) — "activity is not improvement".
+_REVIEW_MARKERS = ["review", "what worked", "what was weak", "weakness",
+                   "correct", "fix", "improve", "look back", "identify"]
 
 
 def validate_topic(topic: dict) -> None:
     """Raise ValueError with a clear message if the topic is malformed.
 
     Enforces the 6-beat blueprint: psychology concept named verbatim in beat 3,
-    a multi-step framework in beat 5, a concrete visual_direction per scene, and
-    no 8-word phrase repeated across scenes (repetition disguised as depth is
-    the #1 failure mode the rebuild targets)."""
+    the five-step framework with a review-and-correct fourth step in beat 5,
+    a complete character arc (named in beats 2/5/6), qualified psychology, a
+    concrete visual_direction per scene, and no 8-word phrase repeated across
+    scenes (repetition disguised as depth is the #1 failure mode targeted)."""
     required = ["id", "category", "title", "hook_line", "recurring_phrase",
-                "thumbnail_text", "psychology_concept", "scenes",
+                "thumbnail_text", "psychology_concept", "character", "scenes",
                 "description", "tags", "hashtags"]
     missing = [f for f in required if f not in topic or topic[f] in ("", None, [])]
     if missing:
@@ -251,13 +298,52 @@ def validate_topic(topic: dict) -> None:
             f"scene 3 (PSYCHOLOGY) does not name the concept "
             f"'{topic['psychology_concept']}' verbatim — rewrite beat 3 to name + explain it")
 
-    # beat 5 (APPLICATION) must be a multi-step framework (>= 2 sequence markers)
+    # dopamine must not be reduced to "the pleasure chemical" (autopsy §5.2) —
+    # qualify the claim instead of over-claiming one neurotransmitter = one function
+    for i, s in enumerate(scenes):
+        n = s["narration"].lower()
+        if "dopamine" in n and ("pleasure chemical" in n or "feel-good chemical" in n):
+            raise ValueError(
+                f"scene {i} reduces dopamine to a pleasure chemical — describe its "
+                f"role in motivation/reward-prediction and qualify the claim")
+
+    # beat 5 (APPLICATION) must be a multi-step framework (>= 2 sequence markers)...
     s5 = scenes[4]["narration"].lower()
     seq_hits = [m for m in _SEQ_MARKERS if m in s5]
     if len(seq_hits) < 2:
         raise ValueError(
             f"scene 5 (APPLICATION) must be a numbered multi-step framework — "
             f"found only {seq_hits} sequence marker(s); use First/Second/Third or Step 1/2/3")
+    # ...AND close the feedback loop: the review-and-correct step must exist
+    rev_hits = [m for m in _REVIEW_MARKERS if m in s5]
+    if len(rev_hits) < 2:
+        raise ValueError(
+            f"scene 5 (APPLICATION) lacks the review-and-correct step — include "
+            f"looking back at what was attempted, naming one weakness, and "
+            f"correcting it next session (found markers: {rev_hits})")
+
+    # character arc: the recurring character must be named in beats 2, 5 and 6 —
+    # "a device introduced once and abandoned" is the failure mode (autopsy §4)
+    ch = topic.get("character") or {}
+    name = str(ch.get("name", "")).strip()
+    if not name or len(name.split()) > 1:
+        raise ValueError("character.name must be a single first name (e.g. 'Mara')")
+    for beat in (1, 4, 5):   # scenes 2, 5, 6 (0-based)
+        if not re.search(rf"\b{re.escape(name.lower())}\b",
+                         scenes[beat]["narration"].lower()):
+            raise ValueError(
+                f"scene {beat+1} does not mention the character '{name}' by name — "
+                f"the same named character must appear in beats 2, 5 and 6 "
+                f"(conflict, running the framework, changed payoff)")
+
+    # recurring anchor phrase: at least 2 uses, at most 3 — a phrase hammered
+    # into every scene stops being an anchor and becomes repetition
+    rp = str(topic["recurring_phrase"]).strip().lower()
+    rp_uses = sum(1 for s in scenes if rp in s["narration"].lower())
+    if rp_uses < 2:
+        raise ValueError(f"recurring_phrase '{rp}' appears in only {rp_uses} scene(s) — need at least 2")
+    if rp_uses > 3:
+        raise ValueError(f"recurring_phrase '{rp}' appears in {rp_uses} scenes — cap at 3 to avoid repetition")
 
     # anti-repetition guard: no 8-word phrase may repeat verbatim across scenes.
     # Each beat must introduce NEW information; verbatim restatement is the
@@ -438,12 +524,12 @@ NOVEL_PROMPT = """You are picking a FRESH angle for a cinematic motivation video
 Already-covered angle ids (do NOT repeat these themes): {used}
 
 Propose ONE new angle that is not on that list and not a thin rephrase of any of them — a contrarian, uncomfortable truth in the channel's direct voice. Then write the full 6-scene script for it following the 6-beat structure (CURIOSITY → CONFLICT → PSYCHOLOGY → DISCOVERY → APPLICATION → PAYOFF):
-  - beat 2 (CONFLICT) must be a concrete relatable scenario with a person in a situation, not abstract "you" commands.
-  - beat 3 (PSYCHOLOGY) must NAME one real psychological concept (e.g. temporal discounting, task initiation, implementation intentions, behavioural activation, habit formation, cognitive friction, the Zeigarnik effect) and explain it accurately — no invented studies or statistics.
-  - beat 5 (APPLICATION) must be a numbered multi-step framework (First... Second... or Step 1/2/3).
+  - invent a recurring named character (single first name) in a concrete situation; beat 2 introduces them, beat 5 shows them running the framework, beat 6 resolves their arc realistically (no overnight transformation).
+  - beat 3 (PSYCHOLOGY) must NAME one real psychological concept (e.g. temporal discounting, task initiation, implementation intentions, behavioural activation, habit formation, cognitive friction, the Zeigarnik effect, deliberate practice) and explain it accurately and QUALIFIED — it contributes to the behaviour, it is not the single cause. No invented studies or statistics. Never reduce dopamine to a pleasure chemical.
+  - beat 5 (APPLICATION) must be EXACTLY FIVE numbered steps in prose, where the FOURTH step reviews the attempt, names one weakness, and corrects it next time.
   - no beat may restate a previous beat in different vocabulary — each beat introduces new information.
 
-Output the SAME JSON shape as before: id, category, title, hook_line, recurring_phrase, thumbnail_text, psychology_concept (the exact concept name — must appear verbatim in scene 3), scenes[6] (each scene with narration, clip_category, and visual_direction — a concrete visual cue for that beat), description, tags, hashtags. The id must be a new lowercase kebab-case string not in the list above. category must be one of: Stoicism, Discipline, Mindset, Success. Same word-count (60-130/scene, 450-700 total), clip_category, and visual_direction rules apply. Return ONLY the JSON object."""
+Output the SAME JSON shape as before: id, category, title, hook_line, recurring_phrase, thumbnail_text, psychology_concept, character ({{name, age, appearance, situation}}), scenes[6] (each scene with narration, clip_category, and visual_direction — the literal observable action/subject of that beat), description, tags, hashtags. The id must be a new lowercase kebab-case string not in the list above. category must be one of: Stoicism, Discipline, Mindset, Success. Same word-count (60-130/scene, 450-700 total), clip_category, character-name-in-beats-2/5/6, and visual_direction rules apply. Return ONLY the JSON object."""
 
 
 def generate_novel(used_ids: list) -> dict:
