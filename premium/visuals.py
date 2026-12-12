@@ -87,18 +87,46 @@ def _llm_client():
     return OpenAI(base_url=base_url, api_key=key)
 
 
-SYSTEM_PROMPT = """You are the art director for @StickVerse, a cinematic stoic/discipline motivation channel.
+SYSTEM_PROMPT = """You are the art director for @StickVerse, a cinematic motivation channel.
 
-You are given the narration of ONE video scene, already split into the exact cuts the editor will make (each cut = 2-4 seconds of voiceover). For EACH cut you design ONE image. The image MUST show what THAT cut's words are literally about — the concrete subject, object, place, action or metaphor — not generic scenery.
+You are given the narration of ONE video scene, already split into the exact cuts the editor will make (each cut = 2-4 seconds of voiceover). For EACH cut you design ONE image.
+
+THE ONE RULE (a frame that does not match the narration is a failure to communicate):
+  The image MUST show what THAT cut's words are literally about — the concrete
+  subject, object, place, action or person the sentence names. LITERAL FIRST:
+  if the cut says someone checks a phone, show exactly that phone-checking
+  moment. Only use a metaphor when the cut itself is metaphorical. A beautiful
+  image of the wrong thing is still the wrong image.
 
 Rules:
-  - Photorealistic cinematic film still, 16:9 wide composition.
-  - Name the SPECIFIC subject of THAT cut (a cold shower running, knuckles wrapping before a punch, an unopened resume on a desk, shackles on a stone floor, a phone face-down at dinner, etc.). Consecutive cuts tell a SEQUENCE — vary the shot: wide establishing, close detail, over-shoulder, low angle, silhouette, hands only, environment empty of people.
-  - Moody dramatic lighting, shallow depth of field, muted teal-and-orange grade. No smiling-at-camera people.
-  - NO text, captions, logos, watermarks, collages, split-screen.
+  - Name the SPECIFIC subject of THAT cut (a cold shower running, knuckles wrapping before a punch, an unopened resume on a desk, a phone face-down at dinner, a notebook page with tick marks, a countdown timer at five minutes).
+  - Consecutive cuts tell a SEQUENCE — vary the shot: wide establishing, close detail, over-shoulder, low angle, silhouette, hands only, environment empty of people. But every shot still depicts THIS cut's content.
+  - If the cut names a recurring character, that SAME character appears with the EXACT appearance given in the character sheet — never redesign them, never change age, hair, clothing or face.
+  - Photorealistic cinematic film still, 16:9 wide composition. Moody dramatic lighting, shallow depth of field, muted teal-and-orange grade. No smiling-at-camera people.
+  - NEVER: random stock footage, unrelated people, generic landscapes (mountains/ocean/sunset) unless the cut literally names them, motivational-poster imagery, images that contradict the spoken sentence, style changes between cuts.
+  - NO text, captions, logos, watermarks, collages, split-screen. Do not ask for readable text or interface copy — describe UI elements generically (e.g. "a phone showing an empty notification badge").
   - 12-30 words, plain prose, one composition each, DIFFERENT from every other cut.
 
 You output ONLY a JSON object: {"prompts": [{"seg": <1-based cut number>, "prompt": "<image prompt>"}, ...]} — one entry per cut, no markdown, no commentary."""
+
+
+# Style anchor appended verbatim to EVERY image prompt so all cuts in all videos
+# share one locked visual identity (the autopsy's "consistent art direction").
+STYLE_ANCHOR = ("photorealistic cinematic film still, 16:9 wide composition, "
+                "moody dramatic lighting, shallow depth of field, muted "
+                "teal-and-orange grade, no text, no captions, no logos, no watermark")
+
+
+def _character_anchor(topic: dict) -> str:
+    """One-line character sheet string from the script's character field, e.g.
+    'Mara — young adult, dark hair in a loose knot, oversized grey hoodie...'."""
+    ch = topic.get("character") or {}
+    name = str(ch.get("name", "")).strip()
+    if not name:
+        return ""
+    parts = [str(ch.get(k, "")).strip().rstrip(".") for k in ("age", "appearance", "situation")
+             if str(ch.get(k, "")).strip()]
+    return f"{name} — " + ", ".join(parts) if parts else name
 
 
 def _scene_llm_prompt(topic: dict, scene: dict, cut_texts: list[str]) -> str:
@@ -110,8 +138,15 @@ def _scene_llm_prompt(topic: dict, scene: dict, cut_texts: list[str]) -> str:
     vd_line = (f"\nSCENE VISUAL DIRECTION (the idea this scene's cuts should lean "
                f"toward — vary the shot, but keep returning to this cue): {vd}"
                if vd else "")
+    # Character continuity sheet: any cut naming the character MUST show this
+    # exact design (autopsy §8.6 — "Mara must remain Mara").
+    anchor = _character_anchor(topic)
+    ch_line = (f"\nRECURRING CHARACTER SHEET (any cut naming this character MUST "
+               f"show this exact person, same age/hair/clothing/face in every "
+               f"appearance): {anchor}"
+               if anchor else "")
     return f"""VIDEO: {topic.get('title','')} ({topic.get('category','')})
-SCENE CATEGORY: {scene.get('clip_category','')}{vd_line}
+SCENE CATEGORY: {scene.get('clip_category','')}{vd_line}{ch_line}
 
 Write ONE image prompt for EACH of the {len(cut_texts)} cuts below — {len(cut_texts)} prompts total, ALL in this single response:
 
@@ -168,6 +203,35 @@ def _heuristic_prompt(topic: dict, text: str, idx: int) -> str:
             "shallow depth of field, no text, no watermark")
 
 
+def _shares_content_word(prompt: str, cut_text: str) -> bool:
+    """True if the image prompt names at least one content word (noun-ish,
+    >=4 chars, non-stopword) from the cut's own narration — the minimum proof
+    of relevance. A prompt sharing zero vocabulary with its cut cannot depict
+    that cut (autopsy: 'a frame that does not match the narration is a
+    failure to communicate')."""
+    pwords = {w for w in re.findall(r"[a-z]{4,}", prompt.lower())}
+    cwords = {w for w in re.findall(r"[a-z]{4,}", cut_text.lower())
+              if w not in _STOPWORDS}
+    return bool(pwords & cwords)
+
+
+def _literal_prompt(topic: dict, scene: dict, cut_text: str, idx: int) -> str:
+    """Literal, narration-derived fallback prompt: forces the frame to show
+    THIS cut's own subjects/actions, plus the character sheet if the cut names
+    the character. Used when the LLM's prompt fails the relevance guard."""
+    kws = _keywords(cut_text, k=4)
+    subject = ", ".join(kws) if kws else "a lone figure sitting at a desk at night"
+    char_part = ""
+    ch = topic.get("character") or {}
+    name = str(ch.get("name", "")).strip().lower()
+    if name and re.search(rf"\b{re.escape(name)}\b", cut_text.lower()):
+        char_part = f", the same character {ch.get('name')} exactly as designed ({ch.get('appearance', '')}),"
+    angles = ["wide shot", "close-up detail", "over-the-shoulder", "low angle"]
+    return (f"cinematic film still{char_part} showing {subject}, "
+            f"{angles[idx % len(angles)]}, matching the narration moment "
+            f"exactly, moody dramatic lighting, shallow depth of field")
+
+
 # ----- prompt derivation (one LLM call per scene) ------------------------------
 def derive_segment_prompts(topic: dict, scene_idx: int, scene: dict,
                            cut_texts: list[str], seen: set[str]) -> list[str]:
@@ -215,6 +279,18 @@ def derive_segment_prompts(topic: dict, scene_idx: int, scene: dict,
         p = prompts[j] or _heuristic_prompt(topic, cut_texts[j], j)
         if prompts[j]:
             n_llm += 1
+        # Relevance guard (autopsy §8.7): if an LLM prompt shares NO content
+        # word with its own cut's narration, it cannot depict that cut —
+        # replace it with a literal prompt built from the cut's own keywords.
+        if prompts[j] and not _shares_content_word(prompts[j], cut_texts[j]):
+            lit = _literal_prompt(topic, scene, cut_texts[j], j)
+            print(f"[visuals] scene {scene_idx} cut {j}: prompt rejected "
+                  f"(unrelated to its narration) -> literal fallback")
+            p = lit
+        # Style lock (autopsy §8.4): every prompt, whatever its origin, ends
+        # with the same style anchor so the whole video shares one identity.
+        if STYLE_ANCHOR.split(",")[0].lower() not in p.lower():
+            p = f"{p}, {STYLE_ANCHOR}"
         # enforce uniqueness within this video
         base = p
         m = 0
