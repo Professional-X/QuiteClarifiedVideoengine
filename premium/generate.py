@@ -215,7 +215,7 @@ Output strict JSON in this EXACT shape (field names + structure must match exact
   "character": {{"name": "first name only, e.g. 'Mara'", "age": "young adult", "appearance": "one sentence: hair, clothing, one distinguishing feature", "situation": "one sentence: their concrete situation for beats 2/5/6"}},
   "scenes": [
     {{"narration": "scene 1 (~85-95 words, CURIOSITY — one metaphor max, observable behaviour by sentence 2-3)", "clip_category": "one of: nature, mountains, city, sea, sky, road, abstract, business", "visual_direction": "the scene's single central visual idea, literal and concrete — the observable action or subject the viewer should see (e.g. 'person checking an empty notification screen')"}},
-    {{"narration": "scene 2 (~85-95 words, CONFLICT — introduce {name} by name in their concrete situation, show the repeated behaviour and its cost)", "clip_category": "...", "visual_direction": "..."}},
+    {{"narration": "scene 2 (~85-95 words, CONFLICT — introduce the character BY NAME in their concrete situation, show the repeated behaviour and its cost)", "clip_category": "...", "visual_direction": "..."}},
     {{"narration": "scene 3 (~85-95 words, PSYCHOLOGY — name the concept verbatim, explain why it happens, qualify the claim)", "clip_category": "...", "visual_direction": "..."}},
     {{"narration": "scene 4 (~85-95 words, DISCOVERY — the reframe that advances past beat 3; draw the key distinction if one exists)", "clip_category": "...", "visual_direction": "..."}},
     {{"narration": "scene 5 (~85-95 words, APPLICATION — the character runs the FIVE-step framework; step four is review-and-correct)", "clip_category": "...", "visual_direction": "..."}},
