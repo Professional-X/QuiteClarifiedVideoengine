@@ -177,8 +177,9 @@ CATEGORY: {category}
 
 First, invent the recurring character: a young adult with a first NAME, a simple
 look (hair, clothing, one distinguishing feature), and one concrete situation
-that fits the angle. You will return them as the "character" field (the character
-sheet), and use that exact design in beats 2, 5 and 6.
+that fits the angle. Give them a first name NOT in this list of names already
+used by earlier videos: {avoid_names}. You will return them as the "character"
+field (the character sheet), and use that exact design in beats 2, 5 and 6.
 
 For beat 3 (PSYCHOLOGY), pick the ONE concept from this list that best explains
 the angle's conflict, and explain it accurately in your own words. QUALIFY the
@@ -373,7 +374,8 @@ def validate_topic(topic: dict) -> None:
 
 
 # ----- generation ------------------------------------------------------------
-def _call_llm(angle: str, category: str, retries: int = 3) -> dict:
+def _call_llm(angle: str, category: str, retries: int = 3,
+              avoid_names: str = "") -> dict:
     client = _client()
     last_err = None
     for attempt in range(retries):
@@ -382,7 +384,8 @@ def _call_llm(angle: str, category: str, retries: int = 3) -> dict:
                 model=MODEL,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": USER_PROMPT.format(angle=angle, category=category)},
+                    {"role": "user", "content": USER_PROMPT.format(
+                        angle=angle, category=category, avoid_names=avoid_names)},
                 ],
                 temperature=0.85,
                 top_p=0.9,
@@ -410,10 +413,11 @@ def _call_llm(angle: str, category: str, retries: int = 3) -> dict:
     raise RuntimeError(f"LLM generation failed after {retries} attempts: {last_err}")
 
 
-def generate_topic(angle_id: str, category: str, angle_prompt: str) -> dict:
+def generate_topic(angle_id: str, category: str, angle_prompt: str,
+                   avoid_names: str = "") -> dict:
     """Generate + validate one topic. Returns a dict in the premium TOPICS shape."""
     print(f"[generate] angle={angle_id} category={category}")
-    topic = _call_llm(angle_prompt, category)
+    topic = _call_llm(angle_prompt, category, avoid_names=avoid_names)
     # ensure id matches the angle (deterministic-ish; overrides LLM's id)
     topic["id"] = angle_id
     topic["category"] = category
@@ -463,6 +467,18 @@ def _used_angle_ids(path: str = LIBRARY_PATH) -> set:
     return {t.get("id") for t in load_library(path)}
 
 
+def _used_character_names(path: str = LIBRARY_PATH) -> str:
+    """Comma-joined first names used by library topics — passed to the prompt
+    so each video invents a DIFFERENT recurring character (two videos released
+    days apart with the same 'Jace' reads as laziness, not a universe)."""
+    names = []
+    for t in load_library(path):
+        n = str((t.get("character") or {}).get("name", "")).strip()
+        if n and n not in names:
+            names.append(n)
+    return ", ".join(names)
+
+
 def ensure_unpublished(published_ids: set, min_count: int = 2,
                        path: str = LIBRARY_PATH, api_key: str = None) -> int:
     """Generate fresh topics until the library has >= min_count unpublished
@@ -492,7 +508,8 @@ def ensure_unpublished(published_ids: set, min_count: int = 2,
         if angle_id in used or angle_id in published_ids:
             continue
         try:
-            topic = generate_topic(angle_id, category, angle_prompt)
+            topic = generate_topic(angle_id, category, angle_prompt,
+                                   avoid_names=_used_character_names(path))
             append_topic(topic, path)
             used.add(angle_id)
             pending.append(topic)
@@ -505,7 +522,8 @@ def ensure_unpublished(published_ids: set, min_count: int = 2,
     # pool exhausted but still under min_count -> ask LLM for a novel angle
     while len(pending) < min_count:
         try:
-            topic = generate_novel(list(used | published_ids))
+            topic = generate_novel(list(used | published_ids),
+                                   avoid_names=_used_character_names(path))
             append_topic(topic, path)
             used.add(topic["id"])
             pending.append(topic)
@@ -522,9 +540,10 @@ def ensure_unpublished(published_ids: set, min_count: int = 2,
 NOVEL_PROMPT = """You are picking a FRESH angle for a cinematic motivation video that makes viewers smarter (not just inspired), distinct from every angle already covered in the channel's library.
 
 Already-covered angle ids (do NOT repeat these themes): {used}
+Character first names already used by earlier videos (invent a DIFFERENT name): {avoid_names}
 
 Propose ONE new angle that is not on that list and not a thin rephrase of any of them — a contrarian, uncomfortable truth in the channel's direct voice. Then write the full 6-scene script for it following the 6-beat structure (CURIOSITY → CONFLICT → PSYCHOLOGY → DISCOVERY → APPLICATION → PAYOFF):
-  - invent a recurring named character (single first name) in a concrete situation; beat 2 introduces them, beat 5 shows them running the framework, beat 6 resolves their arc realistically (no overnight transformation).
+  - invent a recurring named character (single first name, NOT in the used-names list above) in a concrete situation; beat 2 introduces them, beat 5 shows them running the framework, beat 6 resolves their arc realistically (no overnight transformation).
   - beat 3 (PSYCHOLOGY) must NAME one real psychological concept (e.g. temporal discounting, task initiation, implementation intentions, behavioural activation, habit formation, cognitive friction, the Zeigarnik effect, deliberate practice) and explain it accurately and QUALIFIED — it contributes to the behaviour, it is not the single cause. No invented studies or statistics. Never reduce dopamine to a pleasure chemical.
   - beat 5 (APPLICATION) must be EXACTLY FIVE numbered steps in prose, where the FOURTH step reviews the attempt, names one weakness, and corrects it next time.
   - no beat may restate a previous beat in different vocabulary — each beat introduces new information.
@@ -532,7 +551,7 @@ Propose ONE new angle that is not on that list and not a thin rephrase of any of
 Output the SAME JSON shape as before: id, category, title, hook_line, recurring_phrase, thumbnail_text, psychology_concept, character ({{name, age, appearance, situation}}), scenes[6] (each scene with narration, clip_category, and visual_direction — the literal observable action/subject of that beat), description, tags, hashtags. The id must be a new lowercase kebab-case string not in the list above. category must be one of: Stoicism, Discipline, Mindset, Success. Same word-count (60-130/scene, 450-700 total), clip_category, character-name-in-beats-2/5/6, and visual_direction rules apply. Return ONLY the JSON object."""
 
 
-def generate_novel(used_ids: list) -> dict:
+def generate_novel(used_ids: list, avoid_names: str = "") -> dict:
     """Ask the LLM to propose + write a fresh angle not already covered."""
     print("[generate] asking LLM for a novel angle (pool exhausted)")
     client = _client()
@@ -542,7 +561,8 @@ def generate_novel(used_ids: list) -> dict:
                 model=MODEL,
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": NOVEL_PROMPT.format(used=", ".join(used_ids[:60]))},
+                    {"role": "user", "content": NOVEL_PROMPT.format(
+                        used=", ".join(used_ids[:60]), avoid_names=avoid_names)},
                 ],
                 temperature=0.95,
                 top_p=0.95,
