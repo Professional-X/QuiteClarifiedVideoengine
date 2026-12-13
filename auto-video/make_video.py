@@ -185,13 +185,21 @@ def main():
     state["_last_template"] = template
     research.save_state(state)
 
-    dl = "/home/z/my-project/download"
-    os.makedirs(dl, exist_ok=True)
+    # deliverables: copy to a local download dir when one is usable (sandbox);
+    # on GitHub runners /home/z cannot be created — the workflow's artifact
+    # upload step delivers the episode instead.
+    dl = os.environ.get("DOWNLOAD_DIR") or "/home/z/my-project/download"
+    try:
+        os.makedirs(dl, exist_ok=True)
+    except OSError as e:
+        print(f"[make] download dir unusable ({e}); skipping local copy")
+        dl = None
     base = f"episode_{run_id}"
-    shutil.copy(final, os.path.join(dl, base + ".mp4"))
-    if thumb: shutil.copy(thumb, os.path.join(dl, base + "_thumbnail.png"))
-    shutil.copy(attr, os.path.join(dl, base + "_ATTRIBUTION.md"))
-    shutil.copy(desc, os.path.join(dl, base + "_description.txt"))
+    if dl:
+        shutil.copy(final, os.path.join(dl, base + ".mp4"))
+        if thumb: shutil.copy(thumb, os.path.join(dl, base + "_thumbnail.png"))
+        shutil.copy(attr, os.path.join(dl, base + "_ATTRIBUTION.md"))
+        shutil.copy(desc, os.path.join(dl, base + "_description.txt"))
     meta = {"run_id": run_id, "topic": res["topic"]["id"],
             "title": res["main_title"], "channel": "Quite Clarified",
             "template": template,
@@ -202,8 +210,9 @@ def main():
             "chapters": [{"t": CHAPTER_LABELS.get(b["role"], b["role"]), "s": round(b["start"],2)}
                          for b in v["beats"]]}
     json.dump(meta, open(os.path.join(workdir, "metadata.json"), "w"), indent=2)
-    json.dump(meta, open(os.path.join(dl, base + "_metadata.json"), "w"), indent=2)
-    print(f"\n{'='*60}\nDONE: {os.path.join(dl, base + '.mp4')} (QA {'PASS' if ok else 'FAIL'})\n{'='*60}")
+    if dl:
+        json.dump(meta, open(os.path.join(dl, base + "_metadata.json"), "w"), indent=2)
+    print(f"\n{'='*60}\nDONE: {final} (QA {'PASS' if ok else 'FAIL'})\n{'='*60}")
 
 if __name__ == "__main__":
     main()
