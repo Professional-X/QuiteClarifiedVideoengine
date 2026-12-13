@@ -15,3 +15,11 @@ music/*.wav
 !music/.gitkeep
 client_secret.json
 client_secret*.json
+
+# Quite Clarified Auto — voice models (downloaded by workflow, ~225MB)
+auto-video/voices/*.onnx
+auto-video/voices/*.onnx.json
+# per-run pipeline output
+auto-video/output/
+auto-video/voice_out/
+auto-video/research_out/

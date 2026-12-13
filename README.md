@@ -1,6 +1,33 @@
-# Stick Figure Motivation — Fully Automated YouTube Channel
+# Quite Clarified Video Engine
+
+> **Channel renamed: StickVerse → Quite Clarified.** This repo now hosts two engines:
+> the original stick-figure pipeline (below) **and** the new `auto-video/` engine —
+> a 3-minute, research-backed motivation video generator (Wikipedia facts + Piper
+> neural TTS + paper/polaroid animation + 80s-evergreen thumbnail). Fully free;
+> runs on GitHub Actions.
+
+## New engine: `auto-video/` (recommended for new episodes)
+
+A ~3-minute motivation video per run, on the polaroid-wall template the channel
+approved. Every script is built from **real Wikipedia research** (no invented
+numbers), narrated by **Piper** offline neural TTS (genuinely human, free), with
+Wikimedia Commons proof photos shown on screen. YouTube description is generated
+with **auto-detected chapters**.
+
+- **Run it:** GitHub Actions → *Auto Video* → Run workflow (or push to `auto-video/`).
+- **Schedule:** Mon/Wed/Fri 09:00 UTC.
+- **YouTube upload:** opt-in — set repo Variable `YOUTUBE_UPLOAD=true` (reuses the
+  existing `YOUTUBE_CLIENT_ID` / `YOUTUBE_CLIENT_SECRET` / `YOUTUBE_REFRESH_TOKEN`
+  secrets). The chapters description is attached automatically.
+- **Cost:** $0 (Wikipedia/Commons APIs, Piper, faster-whisper, PIL, ffmpeg).
+- See [`auto-video/README.md`](auto-video/README.md) for the full pipeline.
+
+---
+
+# Stick Figure Motivation — Fully Automated YouTube Channel (legacy engine)
 
 A GitHub Actions cron job that produces and uploads a 15-20 minute stick-figure motivation video three times a week. No manual work after the initial setup.
+
 
 ## What it does
 

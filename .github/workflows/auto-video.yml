@@ -1,0 +1,130 @@
+name: Auto Video
+
+# Quite Clarified Auto — fully free 3-minute YouTube motivation video pipeline.
+# Researches Wikipedia, writes a 12-beat ~430-word script, narrates with Piper
+# (offline neural TTS — genuinely human), renders 30fps polaroid_wall animation
+# with Wikimedia Commons proof cards, generates an 80s-evergreen thumbnail,
+# encodes MP4. Total cost: $0.00.
+#
+# Schedule: Mon/Wed/Fri 09:00 UTC. Manual runs via workflow_dispatch
+# (optional topic_id input).
+
+on:
+  schedule:
+    - cron: "0 9 * * 1,3,5"
+  workflow_dispatch:
+    inputs:
+      topic_id:
+        description: "Topic ID (leave empty for auto-select)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths:
+      - "auto-video/**"
+      - ".github/workflows/auto-video.yml"
+
+permissions:
+  contents: write   # commit back used_topics.json (no-repeat memory)
+
+concurrency:
+  group: auto-video
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Optional: free LLM polish for the script. Pipeline works without it
+      # (deterministic template writer uses the same researched facts).
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          # piper-tts pulls onnxruntime (offline neural TTS — human voice)
+          pip install pillow numpy piper-tts edge-tts faster-whisper google-api-python-client google-auth google-auth-httplib2
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-lxgw-wenkai
+
+      - name: Cache Piper voices
+        uses: actions/cache@v4
+        with:
+          path: auto-video/voices
+          key: piper-voices-ryan-lessac-high-v1
+
+      - name: Download Piper voices (if missing)
+        working-directory: auto-video/voices
+        run: |
+          mkdir -p . && cd ..
+          mkdir -p voices && cd voices
+          base="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US"
+          dl () { # <name> <sub>
+            if [ ! -s "$1.onnx" ]; then
+              echo "fetching $1..."
+              curl -fsSL -o "$1.onnx" "$base/$2/high/$1.onnx"
+              curl -fsSL -o "$1.onnx.json" "$base/$2/high/$1.onnx.json"
+            else
+              echo "$1 already present"
+            fi
+          }
+          dl en_US-ryan-high ryan
+          dl en_US-lessac-high lessac
+          ls -lh
+
+      - name: Make episode (~3 min)
+        working-directory: auto-video
+        run: |
+          TOPIC="${{ github.event.inputs.topic_id }}"
+          if [ -n "$TOPIC" ]; then
+            python -I make_video.py "$TOPIC"
+          else
+            python -I make_video.py
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-${{ github.run_id }}
+          path: |
+            auto-video/output/*/final.mp4
+            auto-video/output/*/thumbnail.png
+            auto-video/output/*/ATTRIBUTION.md
+            auto-video/output/*/metadata.json
+            auto-video/output/*/description.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload to YouTube (opt-in: set YOUTUBE_UPLOAD=true repo Variable)
+        if: ${{ vars.YOUTUBE_UPLOAD == 'true' }}
+        working-directory: auto-video
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'public' }}
+        run: |
+          WD=$(ls -dt output/*/ | head -1)
+          python -I youtube_upload.py "$WD"
+
+      - name: Commit topic memory (no-repeat)
+        run: |
+          git config user.name "quiteclarified-bot"
+          git config user.email "actions@github.com"
+          git add auto-video/used_topics.json
+          if git diff --cached --quiet; then
+            echo "no topic memory changes"
+          else
+            git commit -m "chore: topic memory update [skip ci]"
+            git push
+          fi

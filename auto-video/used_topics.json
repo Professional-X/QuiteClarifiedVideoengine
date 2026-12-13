@@ -1,0 +1,38 @@
+{
+  "_last_template": "polaroid_wall",
+  "asch-conformity": {
+    "last_iso": "2026-12-13",
+    "last_used_epoch": 1797137532.5585802,
+    "page": "Asch conformity experiments"
+  },
+  "bystander-effect": {
+    "last_iso": "2026-12-13",
+    "last_used_epoch": 1797150516.0719633,
+    "page": "Bystander effect"
+  },
+  "dunning-kruger": {
+    "last_iso": "2026-12-13",
+    "last_used_epoch": 1797137705.5493402,
+    "page": "Dunning\u2013Kruger effect"
+  },
+  "learned-helplessness": {
+    "last_iso": "2026-12-13",
+    "last_used_epoch": 1797137065.9584768,
+    "page": "Learned helplessness"
+  },
+  "marshmallow-test": {
+    "last_iso": "2026-12-13",
+    "last_used_epoch": 1797134310.1722808,
+    "page": "Stanford marshmallow experiment"
+  },
+  "milgram": {
+    "last_iso": "2026-12-13",
+    "last_used_epoch": 1797152824.4878306,
+    "page": "Milgram experiment"
+  },
+  "rat-park": {
+    "last_iso": "2026-12-13",
+    "last_used_epoch": 1797134702.7931597,
+    "page": "Rat Park"
+  }
+}
