@@ -105,7 +105,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Upload to YouTube (opt-in: set YOUTUBE_UPLOAD=true repo Variable)
+      - name: Upload to YouTube (opt-in via YOUTUBE_UPLOAD repo Variable)
         if: ${{ vars.YOUTUBE_UPLOAD == 'true' }}
         working-directory: auto-video
         env:

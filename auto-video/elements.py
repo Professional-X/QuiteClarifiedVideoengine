@@ -16,7 +16,7 @@ Elements:
 Doodles (drawn directly on a frame, red ballpoint, seeded jitter so they don't shimmer):
   arrow, circle, underline, star
 """
-import math, os, random
+import glob, math, os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -44,8 +44,19 @@ PAPER_CLIP = (170, 176, 188)
 def _font(name, sz):
     return ImageFont.truetype(f"/usr/share/fonts/truetype/liberation/{name}", sz)
 def _hand(sz):
-    # LXGW WenKai Light: brush/kai, reads as handwriting at poster scale
-    return ImageFont.truetype("/usr/share/fonts/truetype/lxgw-wenkai/LXGWWenKai-Light.ttf", sz)
+    # LXGW WenKai Light: brush/kai, reads as handwriting at poster scale.
+    # Exact path varies by distro/package — try known names, glob, then serif.
+    for p in ("/usr/share/fonts/truetype/lxgw-wenkai/LXGWWenKai-Light.ttf",
+              "/usr/share/fonts/truetype/lxgw-wenkai/LXGWWenKai-Regular.ttf",
+              "/usr/share/fonts/truetype/lxgw-wenkai/LXGWWenKai-Medium.ttf"):
+        if os.path.exists(p):
+            return ImageFont.truetype(p, sz)
+    for pat in ("/usr/share/fonts/**/*[Ww]en[Kk]ai*Light*.ttf",
+                "/usr/share/fonts/**/*[Ww]en[Kk]ai*.ttf"):
+        c = glob.glob(pat, recursive=True)
+        if c:
+            return ImageFont.truetype(c[0], sz)
+    return ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf", sz)
 
 FONT_H1   = _font("LiberationSans-Bold.ttf", 108)
 FONT_H2   = _font("LiberationSans-Bold.ttf", 76)
