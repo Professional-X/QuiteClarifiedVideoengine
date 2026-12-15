@@ -130,5 +130,71 @@
       "cognitivefriction",
       "action"
     ]
+  },
+  {
+    "id": "the-trap-of-potential",
+    "category": "Discipline",
+    "title": "Why Being Called Smart Keeps You Stuck",
+    "hook_line": "You were told you were smart, and that compliment became a cage.",
+    "recurring_phrase": "protect the label",
+    "thumbnail_text": "SMART TRAP",
+    "psychology_concept": "task initiation",
+    "character": {
+      "name": "Lena",
+      "age": "young adult",
+      "appearance": "shoulder-length dark hair, oversized gray hoodie, a small silver nose ring",
+      "situation": "she sits at her desk each evening opening a coding tutorial, reads the first line, then closes the laptop and scrolls social media for hours"
+    },
+    "scenes": [
+      {
+        "narration": "You were told you were smart, and that compliment became a cage. The praise sits like a trophy on a shelf you never dust. You open a coding tutorial, read the first line, then close the tab and scroll through feeds every morning for an hour. Each time you avoid the work you protect the label that made you feel safe. The result is a growing pile of unfinished projects and a quiet panic that you might not be as bright as everyone believes.",
+        "clip_category": "abstract",
+        "visual_direction": "person opening a tutorial tab then closing it and scrolling phone"
+      },
+      {
+        "narration": "Lena sits at her desk each evening, shoulder-length dark hair tucked behind an oversized gray hoodie, a small silver nose ring catching the desk lamp. She opens the same Python course, reads the first function definition, then shuts the laptop and loses three hours to short-form videos. The pattern repeats night after night, and each abandoned lesson adds a quiet weight to her chest. She tells herself she will start tomorrow, but tomorrow brings the same hesitation and the same empty repository. She feels the sting of the label she earned in school, and the fear of proving it wrong keeps her frozen.",
+        "clip_category": "city",
+        "visual_direction": "Lena at desk opening laptop, reading first line, then closing laptop and scrolling phone"
+      },
+      {
+        "narration": "One reason the first line feels impossible is task initiation, the brain’s tendency to treat the start of a new, uncertain action as a threat rather than a routine. When you have spent years hearing that you are naturally gifted, any attempt that could reveal limits triggers a protective surge of avoidance. This mechanism does not act alone — fear of judgment and perfectionism also play roles — but it creates a friction that makes opening the editor feel heavier than continuing a project you have already begun each session.",
+        "clip_category": "road",
+        "visual_direction": "person hesitating before typing, fingers hovering over keyboard"
+      },
+      {
+        "narration": "The insight that changes everything is simple: you are not protecting your intelligence, you are protecting the label that made you feel special. Wanting an audience for your brilliance is not the problem; letting imagined approval replace the messy repetitions that build real skill is. When you stop treating every attempt as a referendum on your worth and start treating it as data, the fear loses its grip and the work becomes a series of experiments rather than a performance. Each trial teaches you what works and what doesn’t, turning failure into information.",
+        "clip_category": "sea",
+        "visual_direction": "person writing in notebook, crossing out lines, turning page"
+      },
+      {
+        "narration": "Lena adopts a five-step loop she can run tonight. First she writes a single, concrete goal: finish one function in the next thirty minutes. Second she sets a timer and removes phone notifications, lowering the friction to start. Third she codes without editing, accepting ugly syntax as part of the process. Fourth she reviews the session, notes that the timer kept her focused, names the weakness of skipping tests, and decides to add a test step next round. Fifth she logs the outcome and repeats the cycle tomorrow.",
+        "clip_category": "mountains",
+        "visual_direction": "Lena setting timer, coding, reviewing notes"
+      },
+      {
+        "narration": "Months later Lena still hears the old voice telling her she is smart, but she no longer lets it protect the label at the cost of progress. She opens the editor, writes a failing test, fixes it, and moves to the next one without pausing for applause. The projects on her GitHub grow from empty folders to a handful of working tools, each built on a cycle of start, stumble, review, adjust. The cage you built from praise only stays locked if you keep the door shut.",
+        "clip_category": "sky",
+        "visual_direction": "Lena committing code to GitHub, green checkmarks appearing"
+      }
+    ],
+    "description": "You were told you were smart, and that compliment became a cage. The video reveals how the label \"smart\" creates a hidden fear of trying, explains the psychology of task initiation that makes the first step feel like a threat, and reframes the problem as protecting a label instead of building skill. A concrete five-step loop with a review-and-correct step shows how to turn avoidance into data-driven practice. discipline, taskinitiation, fearoffailure, growth, action",
+    "tags": [
+      "discipline",
+      "task initiation",
+      "motivation",
+      "procrastination",
+      "self improvement",
+      "productivity",
+      "mindset",
+      "habits",
+      "focus",
+      "growth"
+    ],
+    "hashtags": [
+      "discipline",
+      "taskinitiation",
+      "growthmindset",
+      "action"
+    ]
   }
 ]
