@@ -35,6 +35,17 @@ VOICE RULES:
   main character energy, protected at all costs, delve, tapestry, landscape (metaphorical).
 - Never say "according to Wikipedia" as a crutch. Show, then say "that's documented."
 
+MOTIVATIONAL DOMINANCE (the whole point — never drift into lecture):
+- This is a men's motivation channel. Every beat exists to move a comfortable man
+  to act. The research is AMMO aimed at his complacency — never the subject of the video.
+- Never summarize a study. Never explain a concept like a teacher. A fact enters ONLY as
+  a weapon: state it, then drive it straight into the viewer's life.
+- Every proof and depth beat ENDS on the viewer — a line that makes him squirm, not a
+  tidy summary. "Researchers found..." is banned. "Here's what that did to you" is right.
+- "story" puts HIM in the room — his week, his silence, his avoidance. Not a lab, not participants.
+- "lesson" and "call" are concrete and hard: one specific action, today, done alone, no applause.
+- If a beat could appear in a textbook or a documentary voiceover, it is wrong. Rewrite it hotter.
+
 FACTUAL DISCIPLINE (highest priority):
 - You may ONLY state facts from the numbered FACTS list. Word them simply, but do NOT
   change numbers, years, sample sizes, or outcomes. Do not invent any new fact.
@@ -225,28 +236,62 @@ def _validate(script, research):
     return out, total
 
 # ------------------------------------------------------------------ LLM backends
-def _try_openrouter(research, timeout=240):
-    key = os.environ.get("OPENROUTER_API_KEY")
+def _llm_chat(url, headers, payload, timeout, label):
+    """POST an OpenAI-compatible chat completion; return content string or None.
+    Logs a truncated error so CI failures are diagnosable instead of silent."""
+    r = subprocess.run(["curl", "-s", "-m", str(timeout), url,
+                        *sum([["-H", h] for h in headers], []),
+                        "-H", "Content-Type: application/json",
+                        "-d", payload], capture_output=True, text=True)
+    try:
+        d = json.loads(r.stdout)
+        if d.get("choices"):
+            print(f"[scriptgen] {label} OK")
+            return d["choices"][0]["message"]["content"]
+        err = d.get("error") or d.get("message") or d
+        print(f"[scriptgen] {label} error: {str(err)[:220]}", file=sys.stderr)
+        return None
+    except Exception as e:
+        snippet = (r.stdout or r.stderr or "")[:220]
+        print(f"[scriptgen] {label} failed: {e} | body: {snippet}", file=sys.stderr)
+        return None
+
+def _try_nvidia(research, timeout=240):
+    """NVIDIA build API (key is a repo secret). Strong, reliable, free.
+    Tried FIRST so CI gets a real LLM-written, topic-specific script."""
+    key = os.environ.get("NVIDIA_API_KEY")
     if not key: return None
-    model = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
+    model = os.environ.get("NVIDIA_MODEL", "nvidia/llama-3.1-nemotron-70b-instruct")
     payload = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                      {"role": "user", "content": _user_prompt(research)}],
-        "temperature": 0.85, "max_tokens": 2200,
+        "temperature": 0.85, "max_tokens": 2200, "top_p": 0.9, "stream": False,
     })
-    r = subprocess.run(["curl", "-s", "-m", str(timeout),
-                        "https://openrouter.ai/api/v1/chat/completions",
-                        "-H", f"Authorization: Bearer {key}",
-                        "-H", "Content-Type: application/json",
-                        "-d", payload], capture_output=True, text=True)
-    try:
-        content = json.loads(r.stdout)["choices"][0]["message"]["content"]
-        print("[scriptgen] openrouter OK")
-        return content
-    except Exception as e:
-        print(f"[scriptgen] openrouter failed: {e}", file=sys.stderr)
-        return None
+    return _llm_chat("https://integrate.api.nvidia.com/v1/chat/completions",
+                     [f"Authorization: Bearer {key}", "Accept: application/json"],
+                     payload, timeout, f"nvidia/{model}")
+
+def _try_openrouter(research, timeout=240):
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key: return None
+    # try a few free models in order — the free tier is flaky, so fall through
+    models = [os.environ.get("OPENROUTER_MODEL") or "nvidia/nemotron-3-ultra-550b-a55b:free",
+              "meta-llama/llama-3.3-70b-instruct:free",
+              "google/gemini-2.0-flash-exp:free",
+              "deepseek/deepseek-chat-v3-0324:free"]
+    for model in dict.fromkeys(models):   # dedupe, keep order
+        payload = json.dumps({
+            "model": model,
+            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                         {"role": "user", "content": _user_prompt(research)}],
+            "temperature": 0.85, "max_tokens": 2200,
+        })
+        content = _llm_chat("https://openrouter.ai/api/v1/chat/completions",
+                            [f"Authorization: Bearer {key}"],
+                            payload, timeout, f"openrouter/{model}")
+        if content: return content
+    return None
 
 def _try_zai(research):
     """Local in-house LLM (free in this sandbox)."""
@@ -295,15 +340,23 @@ def _template_script(research):
     facts = research["facts"]
     main = research["main_title"]
     picked = _pick_facts(research, 9)
-    while len(picked) < 9 and picked:
-        picked.append(picked[len(picked) % len(picked)])
-    g = lambda i, d="": picked[i] if i < len(picked) else (d or picked[0])
+    picked = list(dict.fromkeys(picked))   # dedupe, keep order — no repeated facts
+    n = len(picked)
+    def g(i, d=""):
+        return picked[i % n] if n else d
+    def pair(a, b):
+        """two DISTINCT facts, or one + empty if research is thin."""
+        if n == 0: return "", ""
+        if n == 1: return picked[0], ""
+        ia, ib = a % n, b % n
+        if ia == ib: ib = (ib + 1) % n
+        return picked[ia], picked[ib]
     f_setup = g(0, "Researchers ran a study on people like you.")
-    fa, fa2 = g(1, f_setup), g(2, f_setup)
-    fd, fd2 = g(3, fa), g(4, fa)
-    fb, fb2 = g(5, fa), g(6, fa)
-    fs = g(7, fd)
-    fc, fc2 = g(8, fa), g(0, fa)
+    fa, fa2 = pair(0, 1)
+    fd, fd2 = pair(6, 7)
+    fb, fb2 = pair(2, 3)
+    fs      = g(8, fd)
+    fc, fc2 = pair(4, 5)
 
     def fact_idx(f):
         try: return facts.index(f)
@@ -321,32 +374,55 @@ def _template_script(research):
 
     def cite(): return f"Wikipedia - {main}"
 
+    rng = _r.Random(hash(t["id"]) & 0xffffffff)
+    turn1_opts = [
+        "But here's the part they leave out. The bit that never makes the headline, because the simple version is easier to sell you.",
+        "Except that's not the half of it. The headline stops where it gets uncomfortable. The uncomfortable part is the part that's been running you.",
+        "And that's the clean version. The version that fits a headline. The version that lets you nod and move on. Don't move on. Not yet.",
+    ]
+    turn2_opts = [
+        "And nobody warned you. Not once. Not in school, not at work, not in any conversation that counted. You learned it the hard way, same as everyone.",
+        "Nobody handed you this. No teacher said it out loud. You picked it up through years of small defeats, and you called it normal. It was never normal.",
+        "This was never in the lesson plan. You figured it out the expensive way. By losing time you won't get back.",
+    ]
+    lesson_opts = [
+        "So stop waiting for the moment to feel right. The proof was always in the doing. Start the small hard thing today, while nobody is watching. That is how the people who actually make it, make it. They move before they feel ready.",
+        "So drop the story you were sold. The research already did the hard part. It proved you're not broken, you were just never told. Now the only move left is the one you've been avoiding. Do it today, alone, before the day talks you out of it.",
+        "So stop treating the feeling like the signal. The feeling is the lie. The research says so. The only honest move is the one you make before you feel ready. Today. Small. Unglamorous. Entirely yours.",
+    ]
+    call_opts = [
+        "Pick the one thing you've been avoiding. Do it today. Then again tomorrow. Don't post about it. Don't announce it. Don't wait for applause. Just do it. That is the whole map.",
+        "Name the one thing you've been dodging all week. Do it in the next hour. Not tomorrow. Not when you feel ready. Now. Tell no one. Let the result be the only announcement.",
+        "One thing. You know the one. Do it before this video leaves your mind. Don't tell anyone. Don't frame it. Don't wait for it to feel right. It won't. Do it anyway. That is the whole map.",
+    ]
     punches = [
         "The story they sold you was wrong. Write your own.",
         "You're not broken. You were misinformed. Now you know.",
         "Stop waiting for permission. The proof was always the doing.",
         "They ran the study on you. Run your own.",
         "The door was open the whole time. Walk through it.",
+        "You waited for the feeling. The feeling was the trap. Move anyway.",
+        "They proved it in a lab. You'll prove it in your life. Start today.",
     ]
-    punch = _r.Random(hash(t["id"]) & 0xffffffff).choice(punches)
+    punch = rng.choice(punches)
 
     beats = [
         {"role": "hook",     "text": hook},
         {"role": "setup",    "text": f_setup},
         {"role": "proof_a",  "text": f"Don't take my word for it. {fa} {fa2}",
          "fact_idx": fact_idx(fa), "cite": cite()},
-        {"role": "turn_1",   "text": "But here's the part they leave out. The bit that never makes the headline, because the simple version is easier to sell you."},
+        {"role": "turn_1",   "text": rng.choice(turn1_opts)},
         {"role": "depth",    "text": f"Here's why it hooks you, and why it's been running your week without you asking. {fd} {fd2}",
          "fact_idx": fact_idx(fd)},
         {"role": "proof_b",  "text": f"It gets worse. {fb} {fb2}",
          "fact_idx": fact_idx(fb), "cite": cite()},
         {"role": "story",    "text": f"Think about your own week. How many times did you stand there, waiting for someone else to move first, assuming someone else had it handled? {fs}",
          "fact_idx": fact_idx(fs)},
-        {"role": "turn_2",   "text": "And nobody warned you. Not once. Not in school, not at work, not in any conversation that counted. You learned it the hard way, same as everyone else."},
+        {"role": "turn_2",   "text": rng.choice(turn2_opts)},
         {"role": "proof_c",  "text": f"Years later, they checked it again. {fc} {fc2}",
          "fact_idx": fact_idx(fc), "cite": cite()},
-        {"role": "lesson",   "text": "So stop waiting for the moment to feel right. The proof was always in the doing. Start the small hard thing today, while nobody is watching. That is how the people who actually make it, make it. They move before they feel ready."},
-        {"role": "call",     "text": "Pick the one thing you've been avoiding. Do it today. Then again tomorrow. Don't post about it. Don't announce it. Don't wait for applause. Just do it. That is the whole map."},
+        {"role": "lesson",   "text": rng.choice(lesson_opts)},
+        {"role": "call",     "text": rng.choice(call_opts)},
         {"role": "punch",    "text": punch},
     ]
     for b in beats:
@@ -359,7 +435,7 @@ def _template_script(research):
 def run_scriptgen(research_path, out_path=None):
     research = json.load(open(research_path))
     raw = None
-    for backend in (_try_openrouter, _try_zai):
+    for backend in (_try_nvidia, _try_openrouter, _try_zai):
         raw = backend(research)
         if raw:
             try:
