@@ -102,8 +102,14 @@ MAIN SOURCE: Wikipedia - {research['main_title']}
 PROOF IMAGES AVAILABLE (for on-screen exhibit cards):
 {imgs}
 
-Write the 12-beat script now. Remember: strict JSON only. Total ~430 words so it
-lands at 3 minutes when read with deliberate pacing."""
+Write the 12-beat script now. STRICT JSON ONLY.
+
+HARD REQUIREMENT: the script MUST total 430-460 words. A short ~250-word script
+will be REJECTED. Write each beat NEAR its maximum budget — do NOT leave beats
+thin. Aim for: hook 14-18, setup 28-34, proof_a/proof_b/proof_c 36-42 each,
+depth 40-46, story 40-46, turn_1/turn_2 22-28, lesson 34-40, call 28-34,
+punch 10-14. Expand every beat with concrete detail, the numbered fact, and a
+hard line aimed at the viewer. This lands at 3 minutes when read with pacing."""
 
 def _fix_embedded_quotes(s):
     """LLMs often emit unescaped quotes inside string values. Walk the string:
