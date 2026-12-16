@@ -126,6 +126,26 @@ def _fix_embedded_quotes(s):
         out.append(c); i += 1
     return "".join(out)
 
+def _balance(s):
+    """Best-effort close of unclosed strings/arrays/objects so a truncated LLM
+    JSON reply (hit max_tokens mid-script) still parses."""
+    out = []
+    in_str = False; esc = False; stack = []
+    for ch in s:
+        out.append(ch)
+        if esc: esc = False; continue
+        if ch == "\\": esc = True; continue
+        if ch == '"': in_str = not in_str; continue
+        if in_str: continue
+        if ch == "{": stack.append("}")
+        elif ch == "[": stack.append("]")
+        elif ch in "}]":
+            if stack and stack[-1] == ch: stack.pop()
+    if in_str: out.append('"')
+    for c in reversed(stack): out.append(c)
+    return "".join(out)
+
+
 def _clean_json(raw):
     """Extract + best-effort repair the JSON object from an LLM reply."""
     raw = re.sub(r"```(json)?", "", raw)
@@ -141,7 +161,9 @@ def _clean_json(raw):
     s = re.sub(r'(\{"role"\s*:\s*"[^"]+")\s*:\s*"', r'\1, "text": "', s)
     for attempt in (s,
                     _fix_embedded_quotes(s),
-                    re.sub(r"\n", " ", _fix_embedded_quotes(s))):
+                    re.sub(r"\n", " ", _fix_embedded_quotes(s)),
+                    _balance(s),
+                    _balance(_fix_embedded_quotes(s))):
         try:
             return json.loads(attempt)
         except json.JSONDecodeError:
@@ -271,7 +293,7 @@ def _try_nvidia(research, timeout=240):
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                      {"role": "user", "content": _user_prompt(research)}],
-        "temperature": 0.85, "max_tokens": 2200, "top_p": 0.9, "stream": False,
+        "temperature": 0.85, "max_tokens": 4000, "top_p": 0.9, "stream": False,
     })
     return _llm_chat("https://integrate.api.nvidia.com/v1/chat/completions",
                      [f"Authorization: Bearer {key}", "Accept: application/json"],
@@ -290,7 +312,7 @@ def _try_openrouter(research, timeout=240):
             "model": model,
             "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                          {"role": "user", "content": _user_prompt(research)}],
-            "temperature": 0.85, "max_tokens": 2200,
+            "temperature": 0.85, "max_tokens": 4000,
         })
         content = _llm_chat("https://openrouter.ai/api/v1/chat/completions",
                             [f"Authorization: Bearer {key}"],
