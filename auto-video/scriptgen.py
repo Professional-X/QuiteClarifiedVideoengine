@@ -288,12 +288,15 @@ def _try_nvidia(research, timeout=240):
     Tried FIRST so CI gets a real LLM-written, topic-specific script."""
     key = os.environ.get("NVIDIA_API_KEY")
     if not key: return None
-    model = os.environ.get("NVIDIA_MODEL", "nvidia/llama-3.3-nemotron-super-49b-v1")
+    model = os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
     payload = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                      {"role": "user", "content": _user_prompt(research)}],
         "temperature": 0.85, "max_tokens": 4000, "top_p": 0.9, "stream": False,
+        # Nemotron 3 reasons by default and burns the whole budget on thinking,
+        # returning EMPTY content. Disable it so the budget fills real output.
+        "chat_template_kwargs": {"enable_thinking": False},
     })
     return _llm_chat("https://integrate.api.nvidia.com/v1/chat/completions",
                      [f"Authorization: Bearer {key}", "Accept: application/json"],
@@ -308,12 +311,17 @@ def _try_openrouter(research, timeout=240):
               "google/gemini-2.0-flash-exp:free",
               "deepseek/deepseek-chat-v3-0324:free"]
     for model in dict.fromkeys(models):   # dedupe, keep order
-        payload = json.dumps({
+        body = {
             "model": model,
             "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                          {"role": "user", "content": _user_prompt(research)}],
             "temperature": 0.85, "max_tokens": 4000,
-        })
+        }
+        # nemotron-3-ultra etc. are reasoning models that burn the whole budget
+        # on thinking and return EMPTY content; disable thinking so content fills.
+        if "nemotron" in model.lower() or "reason" in model.lower():
+            body["reasoning"] = {"effort": "none"}
+        payload = json.dumps(body)
         content = _llm_chat("https://openrouter.ai/api/v1/chat/completions",
                             [f"Authorization: Bearer {key}"],
                             payload, timeout, f"openrouter/{model}")
