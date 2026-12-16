@@ -68,6 +68,8 @@ def main():
     }
     media = MediaFileUpload(video, mimetype="video/mp4",
                             resumable=True, chunksize=8 * 1024 * 1024)
+    print(f"[youtube] uploading privacyStatus={body['status']['privacyStatus']} "
+          f"categoryId={body['snippet']['categoryId']}", flush=True)
     req = yt.videos().insert(part="snippet,status", body=body, media_body=media)
     resp = None
     while resp is None:
