@@ -261,7 +261,7 @@ def _try_nvidia(research, timeout=240):
     Tried FIRST so CI gets a real LLM-written, topic-specific script."""
     key = os.environ.get("NVIDIA_API_KEY")
     if not key: return None
-    model = os.environ.get("NVIDIA_MODEL", "nvidia/llama-3.1-nemotron-70b-instruct")
+    model = os.environ.get("NVIDIA_MODEL", "meta/llama-3.3-70b-instruct")
     payload = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
