@@ -130,8 +130,13 @@ def _clean_json(raw):
     """Extract + best-effort repair the JSON object from an LLM reply."""
     raw = re.sub(r"```(json)?", "", raw)
     m = re.search(r"\{.*\}", raw, re.S)
-    if not m: raise ValueError("no JSON in reply")
-    s = m.group(0)
+    if not m:
+        # reasoning models often emit a bare JSON array of beats -> wrap it
+        ma = re.search(r"\[.*\]", raw, re.S)
+        if not ma: raise ValueError("no JSON in reply")
+        s = '{"beats": ' + ma.group(0) + '}'
+    else:
+        s = m.group(0)
     s = s.replace("\\'", "'")   # LLMs emit \' which is invalid JSON escape
     s = re.sub(r'(\{"role"\s*:\s*"[^"]+")\s*:\s*"', r'\1, "text": "', s)
     for attempt in (s,
@@ -261,7 +266,7 @@ def _try_nvidia(research, timeout=240):
     Tried FIRST so CI gets a real LLM-written, topic-specific script."""
     key = os.environ.get("NVIDIA_API_KEY")
     if not key: return None
-    model = os.environ.get("NVIDIA_MODEL", "meta/llama-3.3-70b-instruct")
+    model = os.environ.get("NVIDIA_MODEL", "nvidia/llama-3.3-nemotron-super-49b-v1")
     payload = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
@@ -444,6 +449,7 @@ def run_scriptgen(research_path, out_path=None):
                 break
             except Exception as e:
                 print(f"[scriptgen] LLM script rejected: {e}", file=sys.stderr)
+                print(f"[scriptgen] raw[:400]: {raw[:400]!r}", file=sys.stderr)
                 raw = None
     if raw is None:
         beats = _template_script(research)
