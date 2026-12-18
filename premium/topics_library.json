@@ -196,5 +196,71 @@
       "growthmindset",
       "action"
     ]
+  },
+  {
+    "id": "the-mirror-test",
+    "category": "Discipline",
+    "title": "Stop Lying to Yourself Tonight",
+    "hook_line": "You set a goal, write it down, and then watch the night slip away without opening the laptop.",
+    "recurring_phrase": "face the mirror",
+    "thumbnail_text": "HONESTY BEATS EXCUSES",
+    "psychology_concept": "task initiation",
+    "character": {
+      "name": "Ravi",
+      "age": "young adult",
+      "appearance": "short black hair, hoodie, a small scar above left eyebrow",
+      "situation": "works night shifts at a warehouse and keeps promising himself to study coding after each shift but never opens the laptop"
+    },
+    "scenes": [
+      {
+        "narration": "You set a goal, write it down, and then watch the night slip away without opening the laptop. You scroll through your phone, close the notebook, and stare at the blank screen. The promise you made to yourself feels solid until the moment you need to act. Most people think discipline is a feeling that arrives on its own, but the truth is a quiet test that happens in private every night. The only witness is the reflection that never blinks silently. face the mirror",
+        "clip_category": "city",
+        "visual_direction": "person scrolling phone and closing notebook at desk"
+      },
+      {
+        "narration": "Ravi finishes his warehouse shift at 2 a.m., pulls his hoodie tighter, and tells himself he will code for an hour before sleep. He opens the laptop, stares at the cursor, then shuts it and scrolls social media until dawn. The lost hour costs him a project deadline and a growing shame that follows him into the next shift. He repeats the loop, each night promising change but delivering the same silence quietly. The pattern hardens, and the relentless cost climbs each shift.",
+        "clip_category": "road",
+        "visual_direction": "Ravi in hoodie at kitchen table opening laptop then shutting it"
+      },
+      {
+        "narration": "One reason the first minute feels impossible is task initiation, the brain’s tendency to treat the start of a new behavior as a separate, high‑effort event. When you sit down to code, the prefrontal cortex must override the default mode of rest, and that switch costs mental energy. The friction is not a character flaw; it is a predictable spike that tends to appear whenever a habit has not yet been automated. Recognizing this spike lets you plan around it instead of fighting it blindly.",
+        "clip_category": "abstract",
+        "visual_direction": "close‑up of a hand hesitating over a keyboard"
+      },
+      {
+        "narration": "The breakthrough comes when you stop treating the missed session as a moral failure and start seeing it as data. The mirror test is not about perfection; it is about admitting the gap between intention and action without turning that gap into a story you tell yourself. Wanting to feel productive is normal, but letting imagined approval replace actual practice is the trap. When you face the mirror and name the exact moment you quit, the lie loses power and the next choice becomes a decision, not a hope.",
+        "clip_category": "sea",
+        "visual_direction": "Ravi looking into a bathroom mirror, speaking aloud"
+      },
+      {
+        "narration": "Ravi adopts a five‑step loop tonight. First, he writes a single concrete target: write one function before 3 a.m. Second, he sets a timer for twenty minutes and removes the phone from the desk. Third, he begins coding the moment the timer starts, accepting the initial resistance as the known task initiation spike. Fourth, after the session he reviews what worked — the timer kept him focused — names the weakness — he still checked a notification — and corrects it by placing the phone in another room next time. Fifth, he logs the outcome and repeats the loop tomorrow.",
+        "clip_category": "business",
+        "visual_direction": "Ravi setting timer, putting phone away, coding"
+      },
+      {
+        "narration": "Tonight Ravi does not become a coding star; he simply stops lying to the person who watches him every night. The old approach failed because it relied on motivation that never arrived, while the new loop uses a timer, a single target, and an honest review to turn friction into data. Each session now ends with a clear note on what slipped, so the next night starts with a correction instead of a promise. face the mirror and you will never need another excuse forever now.",
+        "clip_category": "sky",
+        "visual_direction": "Ravi writing a brief note in a journal after session"
+      }
+    ],
+    "description": "You set a goal, write it down, and then watch the night slip away without opening the laptop. The video reveals why the first minute of any new habit feels like a wall and how the brain’s task initiation spike hijacks good intentions. You’ll see a night‑shift worker named Ravi confront the exact moment he quits, learn a five‑step loop that turns friction into data, and watch him close the feedback loop with an honest review. The mirror test is not about perfection; it is about admitting the gap between intention and action without turning that gap into a story you tell yourself. discipline, honesty, task initiation, self‑accountability, consistency",
+    "tags": [
+      "discipline",
+      "task initiation",
+      "habit formation",
+      "self discipline",
+      "productivity",
+      "focus",
+      "procrastination",
+      "behavior change",
+      "routine",
+      "mindset"
+    ],
+    "hashtags": [
+      "discipline",
+      "honesty",
+      "taskinitiation",
+      "consistency"
+    ]
   }
 ]
