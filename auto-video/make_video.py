@@ -10,7 +10,7 @@ Everything is free: Wikipedia/Commons APIs, Piper neural TTS (local, human),
 faster-whisper (local), PIL rendering, ffmpeg. Optional OPENROUTER_API_KEY for
 LLM script polish.
 """
-import json, os, subprocess, sys, time, shutil
+import hashlib, json, os, subprocess, sys, time, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -106,6 +106,22 @@ CHAPTER_LABELS = {
     "lesson": "The lesson", "call": "Do it today", "punch": "The end",
 }
 
+# Curiosity-gap title frames. Rhetoric only — the Wikipedia subject stays
+# identifiable so the video always delivers on the promise (no bait-switch).
+TITLE_FRAMES = [
+    "{main}: The Part They Never Tell You",
+    "The {main} Trap (And The Way Out)",
+    "{main}: The Truth Nobody Told You",
+    "{main} Is Quietly Running Your Life (The Data)",
+    "{main}: Why You're Stuck — Research-Backed",
+]
+
+def make_title(research_data):
+    """High-CTR title from the episode's real subject; deterministic per topic."""
+    main = research_data["main_title"].strip()
+    i = int(hashlib.md5(main.encode()).hexdigest(), 16) % len(TITLE_FRAMES)
+    return f"{TITLE_FRAMES[i].format(main=main)} — Quite Clarified"[:100]
+
 def make_description(workdir, v, script, research_data):
     """YouTube description with auto-detected chapters (first stamp must be 0:00
     for YouTube to parse them), source attribution, and tags."""
@@ -171,6 +187,7 @@ def main():
     print(f"[plan] template = {template} (last was {state.get('_last_template','none')})")
 
     res = do_research(topic_id, workdir)
+    print(f"[make] title = {make_title(res)}")
     do_script(workdir)
     v = do_voice(workdir)
     do_render(workdir, template)
@@ -201,7 +218,7 @@ def main():
         shutil.copy(attr, os.path.join(dl, base + "_ATTRIBUTION.md"))
         shutil.copy(desc, os.path.join(dl, base + "_description.txt"))
     meta = {"run_id": run_id, "topic": res["topic"]["id"],
-            "title": res["main_title"], "channel": "Quite Clarified",
+            "title": make_title(res), "channel": "Quite Clarified",
             "template": template,
             "duration_s": v["duration"], "voice": v["voice"],
             "engine": v.get("engine","edge-tts"), "qa_pass": ok,

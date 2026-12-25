@@ -36,7 +36,8 @@ def _font(size):
     return ImageFont.truetype(_FONT, size)
 
 # honest curiosity badges (rotate deterministically by topic so they're stable)
-BADGES = ["PROVEN", "EXPLAINED", "THE TRUTH", "RESEARCH-BACKED", "60-SEC BREAKDOWN"]
+BADGES = ["PROVEN", "THE TRUTH", "REAL DATA", "RESEARCH-BACKED",
+          "THEY TESTED IT", "NO FLUFF", "60-SEC BREAKDOWN", "IT'S DOCUMENTED"]
 
 _STOP = {"the","a","an","and","or","but","is","are","was","were","it","they",
          "you","your","of","to","in","on","for","that","this","with","not",
@@ -56,6 +57,18 @@ def _first_number(text):
         return stats[0]
     non_year = [c for c in cands if not (len(c) == 4 and 1900 <= int(c) <= 2099)]
     return (non_year or cands)[0]
+
+
+def _hero_number(text):
+    """Hero stat WITH its unit when the text carries one — '70%' reads as a
+    hard stat on the thumbnail; a bare '70' reads as a mystery number.
+    Falls back to _first_number."""
+    text = text or ""
+    m = re.search(r"\b(\d{2,3})(?:\.\d+)?\s*(%|percent|x)\b", text, re.I)
+    if m:
+        unit = "%" if m.group(2).lower() == "percent" else m.group(2)
+        return m.group(1) + unit
+    return _first_number(text)
 
 
 def _keyword(text):
@@ -165,19 +178,19 @@ def _grain(img, amount=4):
 
 def _hero_size(hero):
     n = len(hero)
-    if n <= 2: return 260
-    if n == 3: return 210
-    if n == 4: return 170
-    if n <= 6: return 130
-    return 92
+    if n <= 2: return 300
+    if n == 3: return 250
+    if n == 4: return 195
+    if n <= 6: return 145
+    return 100
 
 
 def make_thumbnail(out_path, script, research):
     """Compose the clickbait-honest thumbnail. Returns the saved path."""
     hook = script["beats"][0]["text"]
     main_title = (research.get("main_title") or research.get("topic") or "THIS").strip()
-    number = (_first_number(hook) or _first_number(research.get("blurb", ""))
-              or _first_number(main_title))
+    number = (_hero_number(hook) or _hero_number(research.get("blurb", ""))
+              or _hero_number(main_title))
     kw = _keyword(hook)
 
     canvas = Image.new("RGBA", (TW, TH), INK_BG + (255,))

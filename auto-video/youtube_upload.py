@@ -53,7 +53,12 @@ def main():
 
     meta = json.load(open(meta_path))
     desc = open(desc_path).read()
-    title = f"{meta['title']} — Quite Clarified"[:100]
+    # metadata now carries the full curiosity-gap title incl. brand; older
+    # episodes had the bare Wikipedia subject — brand those too
+    title = (meta.get("title") or "").strip()
+    if "Quite Clarified" not in title:
+        title = f"{title} — Quite Clarified"
+    title = title[:100]
 
     body = {
         "snippet": {

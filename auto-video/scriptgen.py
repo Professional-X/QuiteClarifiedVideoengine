@@ -53,6 +53,7 @@ FACTUAL DISCIPLINE (highest priority):
 
 STRUCTURE (exactly 12 beats, roles in this order):
 - hook:      cold open, mid-thought, <= 18 words. No greeting. A jarring claim or question.
+             The first three words must hit like a slap — start mid-fight, never with setup.
 - setup:     what actually happened, plainly. <= 34 words.
 - proof_a:   state the numbered fact naturally + one hard line at the viewer. <= 42 words.
 - turn_1:    "but here's what they don't tell you" energy. The twist. <= 28 words.
@@ -403,54 +404,60 @@ def _template_script(research):
         try: return facts.index(f)
         except ValueError: return 0
 
-    # hook: topic angle, clipped to <= 18 words at a clause boundary
+    # hook: topic angle if short; otherwise wrap the core phrase in a
+    # pattern-interrupt frame so the cold open never starts weak
+    rng = _r.Random(hash(t["id"]) & 0xffffffff)
     angle = t["angle"]
     if len(angle.split()) <= 18:
         hook = angle
     else:
         first_clause = _re.split(r"[.;:—]", angle)[0]
-        hook = " ".join(first_clause.split()[:18]).rstrip(",")
+        core = " ".join(first_clause.split()[:6]).rstrip(",;:")
+        hook = rng.choice([
+            "Nobody warned you about this: {core}.",
+            "This one stings. {core}.",
+            "Here's the lie you were taught. {core}.",
+            "They measured this. {core}.",
+            "One study ruined the excuse. {core}.",
+        ]).format(core=core)
     if hook and hook[-1] not in ".!?":
         hook += "."
 
     def cite(): return f"Wikipedia - {main}"
 
-    rng = _r.Random(hash(t["id"]) & 0xffffffff)
     turn1_opts = [
-        "But here's the part they leave out. The bit that never makes the headline, because the simple version is easier to sell you.",
-        "Except that's not the half of it. The headline stops where it gets uncomfortable. The uncomfortable part is the part that's been running you.",
-        "And that's the clean version. The version that fits a headline. The version that lets you nod and move on. Don't move on. Not yet.",
+        "But that's the version they tell at parties. The real finding is the part that's been quietly running your life, and almost nobody reads that far.",
+        "Here's what got cut from the headline. The part they left out is the part aimed at you — because if you saw it, you'd have to change something today.",
+        "Except the story doesn't end there. The detail they skip is the one aimed straight at you. It always is. That's why they skip it.",
     ]
     turn2_opts = [
-        "And nobody warned you. Not once. Not in school, not at work, not in any conversation that counted. You learned it the hard way, same as everyone.",
-        "Nobody handed you this. No teacher said it out loud. You picked it up through years of small defeats, and you called it normal. It was never normal.",
-        "This was never in the lesson plan. You figured it out the expensive way. By losing time you won't get back.",
+        "Nobody warns you. Not school, not work, not the people who claim they care. You had to find out here.",
+        "This was never in the lesson plan. You learned it the expensive way — years of it, one small defeat at a time.",
+        "And no one is coming to save you from it. Not a boss. Not a friend. That's the part they always skip.",
     ]
     lesson_opts = [
-        "So stop waiting for the moment to feel right. The proof was always in the doing. Start the small hard thing today, while nobody is watching. That is how the people who actually make it, make it. They move before they feel ready.",
-        "So drop the story you were sold. The research already did the hard part. It proved you're not broken, you were just never told. Now the only move left is the one you've been avoiding. Do it today, alone, before the day talks you out of it.",
-        "So stop treating the feeling like the signal. The feeling is the lie. The research says so. The only honest move is the one you make before you feel ready. Today. Small. Unglamorous. Entirely yours.",
+        "So stop waiting to feel ready. The research says the feeling never comes first. Move small, move now, and let the proof show up after you do. That's the trick nobody teaches you, and the only one that has ever worked.",
+        "So drop the story you were sold. You're not broken, you were misinformed. And a misinformed man can fix his whole position with one week of boring, consistent moves. No announcement, no applause, just the work, done alone. That's it.",
+        "So treat today like the experiment it is. One variable. One change. Track it tonight. The men who actually change never announce it — they quietly run the test on themselves. No one claps. Do it anyway.",
     ]
     call_opts = [
-        "Pick the one thing you've been avoiding. Do it today. Then again tomorrow. Don't post about it. Don't announce it. Don't wait for applause. Just do it. That is the whole map.",
-        "Name the one thing you've been dodging all week. Do it in the next hour. Not tomorrow. Not when you feel ready. Now. Tell no one. Let the result be the only announcement.",
-        "One thing. You know the one. Do it before this video leaves your mind. Don't tell anyone. Don't frame it. Don't wait for it to feel right. It won't. Do it anyway. That is the whole map.",
+        "Pick the one thing you've dodged all week. Do it in the next hour. Tell no one. Let the result do the talking. Do it again tomorrow. That's the whole map.",
+        "One thing. You know which one. Do it before this video fades from your head. Don't announce it. Don't frame it. Don't wait to feel ready — you won't. Move now, while it still stings.",
+        "Tonight, write down the thing you're avoiding. Tomorrow, before you speak to a single person, do the first ugly step of it. Alone. No applause. Then repeat until it's boring. That's how it's done.",
     ]
     punches = [
-        "The story they sold you was wrong. Write your own.",
-        "You're not broken. You were misinformed. Now you know.",
-        "Stop waiting for permission. The proof was always the doing.",
-        "They ran the study on you. Run your own.",
-        "The door was open the whole time. Walk through it.",
-        "You waited for the feeling. The feeling was the trap. Move anyway.",
-        "They proved it in a lab. You'll prove it in your life. Start today.",
+        "The study was about you. Act like it.",
+        "You waited for permission. It never comes. Move.",
+        "They measured it in a lab. Prove it with your life.",
+        "You're not stuck. You were misinformed. Now move.",
+        "The data is in. Today is the answer.",
     ]
     punch = rng.choice(punches)
 
     beats = [
         {"role": "hook",     "text": hook},
         {"role": "setup",    "text": f_setup},
-        {"role": "proof_a",  "text": f"Don't take my word for it. {fa} {fa2}",
+        {"role": "proof_a",  "text": f"This isn't opinion. It's on the record. {fa} {fa2}",
          "fact_idx": fact_idx(fa), "cite": cite()},
         {"role": "turn_1",   "text": rng.choice(turn1_opts)},
         {"role": "depth",    "text": f"Here's why it hooks you, and why it's been running your week without you asking. {fd} {fd2}",

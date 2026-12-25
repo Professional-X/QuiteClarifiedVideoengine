@@ -6,12 +6,13 @@ name: Auto Video
 # with Wikimedia Commons proof cards, generates an 80s-evergreen thumbnail,
 # encodes MP4. Total cost: $0.00.
 #
-# Schedule: DAILY 00:30 UTC (06:00 IST). First run tomorrow, then every day.
+# Schedule: 2x DAILY — 00:30 UTC (06:00 IST) + 12:30 UTC (18:00 IST).
 # Manual runs via workflow_dispatch (optional topic_id input).
 
 on:
   schedule:
-    - cron: "30 0 * * *"   # daily 00:30 UTC = 06:00 IST
+    - cron: "30 0 * * *"   # 00:30 UTC = 06:00 IST morning episode
+    - cron: "30 12 * * *"  # 12:30 UTC = 18:00 IST evening episode
   workflow_dispatch:
     inputs:
       topic_id:
