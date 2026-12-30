@@ -328,5 +328,137 @@
       "constraints",
       "productivity"
     ]
+  },
+  {
+    "id": "finish-what-you-start",
+    "category": "Discipline",
+    "title": "Why Half-Started Projects Ruin Your Life",
+    "hook_line": "You think starting is the hard part, but the real cost is the half-started pile.",
+    "recurring_phrase": "half-started pile",
+    "thumbnail_text": "FINISH WHAT MATTERS",
+    "psychology_concept": "Zeigarnik effect",
+    "character": {
+      "name": "Sam",
+      "age": "young adult",
+      "appearance": "short dark hair, hoodie, a single silver ring on left index finger",
+      "situation": "has three open side projects on a laptop but never ships any"
+    },
+    "scenes": [
+      {
+        "narration": "You think starting is the hard part, but the real cost is the half-started pile. You scroll past a notification, open a project file, read two lines, then close the tab without saving. Each abandoned file adds a silent weight that you feel when you lie down at night. The half-started pile grows while you tell yourself you will finish later. You notice the same pattern with a half-written article, a code repo with a single commit, a sketchbook with one page. The question is not how to start, but how to close each loop.",
+        "clip_category": "city",
+        "visual_direction": "person scrolling phone, opening a project file then closing it"
+      },
+      {
+        "narration": "You watch Sam sit at a cluttered desk, hoodie pulled up, silver ring catching light as he opens his laptop. He creates a new repository, writes a README, pushes the first commit, then shuts the lid to grab coffee. Two days later the repo sits untouched, the README still a promise, and Sam feels a low-grade irritation each time he sees the folder. The cost is not just time; it is the mental clutter that follows him into conversations and sleep. You see the same loop repeat with a design mockup, a blog draft, a language app — each started, none shipped.",
+        "clip_category": "business",
+        "visual_direction": "Sam at desk, laptop open, typing then pushing laptop away"
+      },
+      {
+        "narration": "One reason this loop persists is the Zeigarnik effect, a memory bias that keeps unfinished tasks more accessible than completed ones. When you leave a project open, your brain tags it as pending, so it surfaces in idle moments and competes for attention. This tendency does not fully explain every abandonment, but it tends to amplify the urge to start something new instead of closing the old. Recognizing the bias lets you treat the open loop as a signal, not a failure. You can then design a tiny finish line that satisfies the brain’s need for closure.",
+        "clip_category": "abstract",
+        "visual_direction": "close-up of a notebook with half-written lines"
+      },
+      {
+        "narration": "The half-started pile is not a graveyard; it is a map of where you stopped defining done. You have been treating every project as a marathon, yet you never marked the first mile marker. The shift is to treat each session as a sprint with a visible finish line — commit, test, push, then stop. When the finish line is explicit, the Zeigarnik signal quiets because the brain registers completion. You stop collecting the half-started pile and start stacking finished sprints. The difference is not more effort, but clearer boundaries around what counts as done.",
+        "clip_category": "road",
+        "visual_direction": "Sam writing a clear finish line on a sticky note"
+      },
+      {
+        "narration": "First, you see Sam define a micro-goal for the session, such as writing one function or drafting one paragraph. Second, you see Sam set a timer for twenty-five minutes and commit to work only on that goal. Third, you see Sam work until the timer ends, then stop even if momentum remains. Fourth, you see Sam review what was attempted, note the function that compiled, name the missing error handling as the weakness, and plan to add tests next session. Fifth, you see Sam log the completed sprint in a simple tracker and move to the next micro-goal.",
+        "clip_category": "nature",
+        "visual_direction": "Sam following a five-step checklist on screen"
+      },
+      {
+        "narration": "You watch Sam close the half-started pile by shipping a tiny feature each day, and the mental clutter that used to follow him into sleep begins to fade. The old approach failed because it treated starting as progress and left every loop open for the Zeigarnik effect to exploit. Now each session ends with a visible finish line, so the brain registers completion and stops pulling the unfinished task forward. Sam no longer counts projects started; he counts sprints finished. Finish the step, then move on.",
+        "clip_category": "sky",
+        "visual_direction": "Sam closing a completed project folder and moving to next"
+      }
+    ],
+    "description": "You think starting is the hard part, but the real cost is the half-started pile. This video reveals why unfinished projects linger in your mind and how the Zeigarnik effect fuels the cycle. You’ll meet Sam, a young developer who starts repos, articles, and designs but never ships them. The breakdown shows the exact psychological bias that keeps the half-started pile growing. Then you get a five-step framework Sam uses to turn every session into a finished sprint, complete with a review-and-correct loop. By the end you see Sam close the pile, reduce mental clutter, and adopt a habit of visible finish lines. Apply the same steps tonight and watch the backlog shrink. The method works because each micro-goal creates a closed loop that the brain recognises. discipline, zeigarnik, focus, completion, habits",
+    "tags": [
+      "discipline",
+      "zeigarnik effect",
+      "motivation",
+      "productivity",
+      "focus",
+      "habits",
+      "goal setting",
+      "self improvement",
+      "time management",
+      "completion"
+    ],
+    "hashtags": [
+      "discipline",
+      "zeigarnik",
+      "focus",
+      "completion"
+    ]
+  },
+  {
+    "id": "slow-growth-real-growth",
+    "category": "Success",
+    "title": "Why Overnight Success Is a Myth",
+    "hook_line": "You watch a creator explode on the feed and assume the breakthrough happened in a single night.",
+    "recurring_phrase": "Slow growth wins",
+    "thumbnail_text": "REAL GROWTH TAKES TIME",
+    "psychology_concept": "temporal discounting",
+    "character": {
+      "name": "Eli",
+      "age": "young adult",
+      "appearance": "short dark hair, hoodie, a small tattoo on left wrist",
+      "situation": "working a night shift at a warehouse while trying to learn coding on the side"
+    },
+    "scenes": [
+      {
+        "narration": "You watch a creator explode on the feed and assume the breakthrough happened in a single night. The next scroll shows a student opening a textbook, reading two pages, then closing it again. Most viewers mistake the visible spike for the whole story, ignoring the years of quiet repetition that built the foundation. Slow growth wins because each unseen session compounds like interest you cannot see. The real metric is not the viral moment but the daily decision to show up. You are watching the tip of an iceberg that has been forming for a decade.",
+        "clip_category": "nature",
+        "visual_direction": "person scrolling phone then opening and closing a book"
+      },
+      {
+        "narration": "Eli stands in the fluorescent aisle of a warehouse at 2 a.m., phone glowing with a notification count that never seems to shrink. He checks the screen, sees a few likes on a coding tutorial he posted weeks ago, and feels a brief surge that fades before the next shift. Each night he promises himself an hour of practice, but the fatigue wins and the laptop stays closed. The cost is a growing backlog of unfinished modules and a confidence that erodes with every missed session. Eli repeats the loop, watching the same numbers, wondering why progress feels invisible.",
+        "clip_category": "city",
+        "visual_direction": "Eli in warehouse aisle checking phone notification"
+      },
+      {
+        "narration": "One reason Eli chooses the quick dopamine hit of a notification over the delayed payoff of coding is temporal discounting, a tendency to value immediate rewards more than future ones. The brain assigns a steeper discount rate to outcomes that are weeks away, so a single like feels larger than a month of skill growth. This mechanism contributes to the pattern, but it does not act alone; environment, habit cues, and fatigue also shape the choice. Recognizing the discounting curve lets you redesign the immediate environment so the long‑term option becomes the easier one.",
+        "clip_category": "abstract",
+        "visual_direction": "animation of a discount curve steepening over time"
+      },
+      {
+        "narration": "The insight that changes everything is the difference between performing for an audience and practicing for competence; wanting recognition is not the flaw — letting imagined applause replace the quiet repetitions is. When you treat each coding session as a deposit rather than a showcase, the compounding effect becomes visible only after months, not minutes. Slow growth wins because the metric shifts from external validation to internal consistency, and that shift rewires the discounting curve itself. The overnight story you envy is simply the moment the hidden account finally crosses the visibility threshold.",
+        "clip_category": "mountains",
+        "visual_direction": "split screen of performer on stage vs coder at desk"
+      },
+      {
+        "narration": "Eli adopts a five‑step loop: First, he sets a micro‑goal of writing one function for fifteen minutes right after his shift ends. Second, he prepares the environment by opening the editor and disabling notifications before he sits down. Third, he works the timed block, tracking the exact lines changed. Fourth, he reviews the session, notes that the function compiled on the first try, names the weakness of skipping unit tests, and schedules a test‑writing slot for tomorrow. Fifth, he repeats the cycle, letting each correction tighten the next block.",
+        "clip_category": "road",
+        "visual_direction": "Eli at desk executing five-step loop with timer editor and review notes"
+      },
+      {
+        "narration": "Six months later Eli still works the night shift, but the laptop now opens automatically and the code base grows by a measurable chunk each week. The viral spike he once chased never arrives, yet the portfolio he built lands a junior developer role without a single interview highlight reel. Slow growth wins because the system he installed turns effort into evidence, and evidence is the only currency that compounds. The overnight myth collapses when you realize the real product was the discipline you kept when no one watched.",
+        "clip_category": "sky",
+        "visual_direction": "Eli at desk with growing code repository and job offer letter"
+      }
+    ],
+    "description": "You watch a creator explode on the feed and assume the breakthrough happened in a single night. This video reveals why the spotlight hides a decade of quiet work and how temporal discounting hijacks your choices. You will meet Eli, a night‑shift warehouse worker learning to code, and see the exact five‑step loop he uses to turn invisible effort into a real career. The framework closes the feedback loop with a review‑and‑correct step so activity becomes improvement. growth, discipline, consistency, compounding, patience",
+    "tags": [
+      "success",
+      "temporal discounting",
+      "motivation",
+      "discipline",
+      "habits",
+      "productivity",
+      "growth",
+      "mindset",
+      "learning",
+      "career"
+    ],
+    "hashtags": [
+      "slowgrowth",
+      "discipline",
+      "compounding",
+      "success"
+    ]
   }
 ]
